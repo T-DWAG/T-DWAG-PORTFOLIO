@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export function createHeroGroup() {
   const group = new THREE.Group();
 
-  // 1. Bold Curved Violet/Magenta CRT Perspective Grid + Stepped Silhouette Echo
+  // 1. Curved Phosphor-Green CRT Perspective Grid + Stepped Silhouette Echo
   const gridGeo = new THREE.PlaneGeometry(18.5, 11.5, 1, 1);
   const gridMat = new THREE.ShaderMaterial({
     transparent: true,
@@ -29,7 +29,7 @@ export function createHeroGroup() {
         float r2 = dot(p, p);
         vec2 curved = p * (1.0 + r2 * 0.25) + uMouse * 0.035;
 
-        // Bold sweeping CRT violet/magenta latitude & meridian grid lines
+        // Bold sweeping CRT phosphor-green latitude & meridian grid lines
         vec2 gridUv = curved * vec2(8.5, 5.2);
         vec2 f = abs(fract(gridUv - 0.5) - 0.5) / max(fwidth(gridUv), vec2(0.001));
         float line = 1.0 - min(min(f.x, f.y), 1.0);
@@ -47,12 +47,12 @@ export function createHeroGroup() {
         float subLine = (1.0 - min(min(sf.x, sf.y), 1.0)) * echoMask;
 
         float radialFade = smoothstep(1.65, 0.2, length(p));
-        vec3 col = vec3(0.56, 0.16, 0.94) * line * 0.88 * radialFade;
-        col += vec3(0.76, 0.28, 1.0) * subLine * 0.82;
-        col += vec3(0.9, 0.3, 0.9) * echoMask * 0.09;
+        vec3 col = vec3(0.08, 0.58, 0.26) * line * 0.85 * radialFade;
+        col += vec3(0.22, 1.0, 0.45) * subLine * 0.78;
+        col += vec3(0.15, 0.85, 0.42) * echoMask * 0.08;
 
         float sweep = exp(-pow((vUv.y - fract(uTime * 0.08)) * 18.0, 2.0));
-        col += vec3(0.65, 0.25, 1.0) * line * sweep * 0.35;
+        col += vec3(0.22, 1.0, 0.45) * line * sweep * 0.35;
 
         float alpha = clamp(max(line * 0.85, subLine * 0.9 + echoMask * 0.12) * radialFade, 0.0, 1.0);
         gl_FragColor = vec4(col, alpha);
@@ -63,7 +63,7 @@ export function createHeroGroup() {
   gridPlane.position.set(0, 0, -3.5);
   group.add(gridPlane);
 
-  // 2. High-Density Seamless 3D Voxel Bust with Localized Surgical Cursor Disintegration
+  // 2. High-Density Seamless 3D Voxel Bust in T-DWAG Phosphor Terminal Green
   const voxelPivot = new THREE.Group();
   group.add(voxelPivot);
 
@@ -77,11 +77,11 @@ export function createHeroGroup() {
   let shockwave = 0;
 
   const glitchPalette = [
-    new THREE.Color(0xff9f43), // amber
-    new THREE.Color(0x38f2ff), // cyan
-    new THREE.Color(0xf052ff), // magenta
-    new THREE.Color(0xffffff), // phosphor white
-    new THREE.Color(0x7c3aed)  // violet
+    new THREE.Color(0x38ff74), // phosphor green
+    new THREE.Color(0x22d3ee), // cyan
+    new THREE.Color(0xfacc15), // terminal amber
+    new THREE.Color(0xd6f5e1), // mint white
+    new THREE.Color(0x059669)  // emerald
   ];
 
   const img = new Image();
@@ -97,11 +97,12 @@ export function createHeroGroup() {
     ctx.drawImage(img, 0, 0, img.width, img.height * 0.94, 0, 0, gridW, gridH);
     const data = ctx.getImageData(0, 0, gridW, gridH).data;
 
-    const cPlum = new THREE.Color(0x210942);
-    const cDeepViolet = new THREE.Color(0x5b21b6);
-    const cNeonViolet = new THREE.Color(0x9356fa);
-    const cLavender = new THREE.Color(0xdfd0ff);
-    const cPhosphorWhite = new THREE.Color(0xfcfaff);
+    // T-DWAG Phosphor Green CRT Ramp (#03100a -> #0c4223 -> #1eb858 -> #38ff74 -> #d6f5e1)
+    const cDeep = new THREE.Color(0x062112);
+    const cForest = new THREE.Color(0x0e542c);
+    const cEmerald = new THREE.Color(0x1db954);
+    const cGlow = new THREE.Color(0x38ff74);
+    const cMint = new THREE.Color(0xd6f5e1);
 
     const step = 0.062;
     const built = [];
@@ -123,30 +124,28 @@ export function createHeroGroup() {
         const bottomFade = THREE.MathUtils.smoothstep(ny, -1.0, -0.78);
         if (bottomFade < 0.05) continue;
 
-        // Smooth tonal curve so eyes/jaw remain crisp & natural (no harsh black hollows!)
         const inFace = Math.abs(nx) < 0.34 && ny > -0.15 && ny < 0.52;
         const liftedLum = inFace ? 0.14 + lum * 1.18 : lum * 1.28;
         const boostedLum = Math.pow(THREE.MathUtils.clamp(liftedLum, 0, 1), 0.82);
 
         const baseColor = new THREE.Color();
         if (boostedLum < 0.2) {
-          baseColor.copy(cPlum).lerp(cDeepViolet, boostedLum / 0.2);
+          baseColor.copy(cDeep).lerp(cForest, boostedLum / 0.2);
         } else if (boostedLum < 0.48) {
-          baseColor.copy(cDeepViolet).lerp(cNeonViolet, (boostedLum - 0.2) / 0.28);
+          baseColor.copy(cForest).lerp(cEmerald, (boostedLum - 0.2) / 0.28);
         } else if (boostedLum < 0.78) {
-          baseColor.copy(cNeonViolet).lerp(cLavender, (boostedLum - 0.48) / 0.3);
+          baseColor.copy(cEmerald).lerp(cGlow, (boostedLum - 0.48) / 0.3);
         } else {
-          baseColor.copy(cLavender).lerp(cPhosphorWhite, (boostedLum - 0.78) / 0.22);
+          baseColor.copy(cGlow).lerp(cMint, (boostedLum - 0.78) / 0.22);
         }
 
-        const blueRim = Math.max(0, b - r) * 1.5;
-        if (blueRim > 0.08) {
-          baseColor.lerp(new THREE.Color(0x93c5fd), Math.min(blueRim * 0.45, 0.4));
+        const rim = Math.max(0, b - r) * 1.4;
+        if (rim > 0.08) {
+          baseColor.lerp(new THREE.Color(0x22d3ee), Math.min(rim * 0.45, 0.35));
         }
 
         baseColor.multiplyScalar(0.28 + 0.72 * bottomFade);
 
-        // Smooth continuous 3D bust curvature (eliminates horizontal row seams!)
         const headCenterY = 0.22;
         const headRad = Math.max(0, 1.0 - (nx * nx * 2.9 + (ny - headCenterY) * (ny - headCenterY) * 2.0));
         const noseRidge = Math.exp(-((nx * nx) * 38.0 + (ny - 0.14) * (ny - 0.14) * 16.0)) * 0.22;
@@ -179,7 +178,6 @@ export function createHeroGroup() {
 
     voxels = built;
 
-    // Seamless crisp phosphor tiles (0.93 width/height eliminates dark horizontal cracks while keeping mosaic texture!)
     const boxGeo = new THREE.BoxGeometry(step * 0.93, step * 0.93, step * 1.85);
     const boxMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 
@@ -207,7 +205,6 @@ export function createHeroGroup() {
     gridMat.uniforms.uTime.value = time;
     gridMat.uniforms.uMouse.value.copy(mouse);
 
-    // Smooth real 3D head turn tracking the cursor
     const targetRotY = mouse.x * 0.52;
     const targetRotX = -mouse.y * 0.2;
     voxelPivot.rotation.y += (targetRotY - voxelPivot.rotation.y) * 0.08;
@@ -249,7 +246,6 @@ export function createHeroGroup() {
           const dx = v.bx - lx;
           const dy = v.by - tp.y;
           const d2 = dx * dx + dy * dy;
-          // Refined localized cursor disintegration radius (keeps portrait silhouette iconic!)
           if (d2 < 0.44) {
             const falloff = (1.0 - d2 / 0.44) * tp.power;
             impulse = Math.max(impulse, falloff);

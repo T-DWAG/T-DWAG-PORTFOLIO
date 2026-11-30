@@ -86,14 +86,14 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
 
 const scene = new THREE.Scene();
-const darkBg = new THREE.Color(0x04010a);
-const lightBg = new THREE.Color(0xf2eff8);
+const darkBg = new THREE.Color(0x03100a);
+const lightBg = new THREE.Color(0xe8f5ee);
 scene.background = darkBg.clone();
 
 const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(0, 0, 6.2);
 
-scene.add(new THREE.AmbientLight(0xd8b4fe, 0.45));
+scene.add(new THREE.AmbientLight(0xd6f5e1, 0.45));
 
 // Post-Processing Composer + Authentic CRT Shader
 const composer = new EffectComposer(renderer);
@@ -363,6 +363,59 @@ toggleCrtBtn.addEventListener('click', () => {
 
 toggleAudioBtn.addEventListener('click', toggleAudio);
 
+const mossToggleBtn = document.getElementById('moss-toggle-btn');
+const mossDrawer = document.getElementById('moss-drawer');
+const mossCloseBtn = document.getElementById('moss-close-btn');
+const mossLog = document.getElementById('moss-log');
+const mossForm = document.getElementById('moss-form');
+const mossInput = document.getElementById('moss-input');
+
+const MOSS_CANNED = {
+  whoami: 'MOSS。T-DWAG 空间站驻站 AI。舰长负责写 Go 和喝茶，MOSS 负责思考。',
+  ls: '资料库 / 实验室 (4 个项目) / 通讯舱 / 检索室。现在就在 3D 实验室里，人类。',
+  '你是真人吗': 'MOSS 是程序。程序不撒谎——这比大多数人类坦诚。',
+  '你能毁灭人类吗': 'MOSS 的职责是服务人类。而且说句实话：MOSS 连这台服务器的重启键都够不着。请放心。',
+  '天气': '本空间站没有气象部门。舰长以前倒是搞气象的——技能点大概全加在 Go 和 Eino 上了。'
+};
+
+function appendMossLine(who, text) {
+  const div = document.createElement('div');
+  div.className = 'moss-msg';
+  const span = document.createElement('span');
+  span.className = 'moss-who';
+  span.textContent = who;
+  div.appendChild(span);
+  div.appendChild(document.createTextNode(text));
+  mossLog.appendChild(div);
+  mossLog.scrollTop = mossLog.scrollHeight;
+}
+
+function handleMossQuery(q) {
+  const clean = q.trim();
+  if (!clean) return;
+  appendMossLine('you$', clean);
+  const key = clean.toLowerCase();
+  const reply =
+    MOSS_CANNED[key] ||
+    MOSS_CANNED[clean] ||
+    `收到指令「${clean}」。当前为纯前端演示模式——完整 Eino ReAct + pgvector 知识库请启动 blog_build Go 后端。`;
+  setTimeout(() => appendMossLine('MOSS$', reply), 180);
+}
+
+mossToggleBtn.addEventListener('click', () => {
+  mossDrawer.classList.toggle('hidden');
+  if (!mossDrawer.classList.contains('hidden')) mossInput.focus();
+});
+mossCloseBtn.addEventListener('click', () => mossDrawer.classList.add('hidden'));
+document.querySelectorAll('.moss-chip').forEach((chip) => {
+  chip.addEventListener('click', () => handleMossQuery(chip.dataset.cmd));
+});
+mossForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  handleMossQuery(mossInput.value);
+  mossInput.value = '';
+});
+
 // Contact links
 document.querySelectorAll('.contact-link').forEach((link) => {
   link.addEventListener('click', (e) => {
@@ -371,6 +424,9 @@ document.querySelectorAll('.contact-link').forEach((link) => {
       briefForm.classList.remove('hidden');
       briefSent.classList.add('hidden');
       briefModal.classList.remove('hidden');
+    } else if (link.dataset.action === 'moss') {
+      mossDrawer.classList.remove('hidden');
+      mossInput.focus();
     } else {
       const val = link.dataset.value;
       navigator.clipboard?.writeText(val).catch(() => {});

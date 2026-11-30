@@ -20,17 +20,17 @@ function createBackgroundCodeWallTexture() {
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  ctx.fillStyle = 'rgba(130, 114, 165, 0.14)';
+  ctx.fillStyle = 'rgba(20, 88, 50, 0.14)';
   ctx.font = '500 22px "JetBrains Mono", monospace';
   const lines = [
-    '[01] VELA SKIN // BOTANICAL RITUALS — PURE CARE FOR REAL SKIN',
-    'SHADER_PASS: VIOLET_CRT_SIGNAL // BARREL_CURVATURE: 0.095',
-    '[02] LOOPHAUS SYNTHS // MODULAR BERLIN — ANALOG OSCILLATOR 04',
+    '[01] EINO OBSERVABILITY // NON-INVASIVE GO CALLBACK TRACING',
+    'SHADER_PASS: PHOSPHOR_CRT_SIGNAL // BARREL_CURVATURE: 0.095',
+    '[02] GO-ZERO SHORTLINK // SINGLEFLIGHT + BLOOM + BASE62',
     'PORTAL_HELIX // SNAP_ONE_PER_SCROLL // THREE.WEBGLRENDERER',
-    '[03] GALLERY NINE // RUE DE TURENNE — THE VIOLET BETWEEN',
-    'JULES MARRAN // INDEPENDENT CREATIVE DEVELOPER @2026',
-    '[04] ARC MOTORS // ELECTRIC SILENCE — ACTIVE CARBON AERO',
-    'POINT_CLOUD_RECORD_SHOP // LIDAR_DEPTH_FIELD // 24000_PTS'
+    '[03] REMOTE PARCEL GIS // YOLO INSTANCE SEGMENTATION',
+    'T-DWAG // CHENGDU // THE LAST MILE OF AI IS ENGINEERING',
+    '[04] T-DWAG BLOG & MOSS // POSTGRESQL 16 + PGVECTOR + EINO',
+    'POINT_CLOUD_LOUNGE // LIDAR_DEPTH_FIELD // 24000_PTS'
   ];
 
   for (let y = 34; y < 900; y += 38) {
@@ -67,22 +67,20 @@ function createVaultedHallShaderMaterial() {
       }
 
       void main() {
-        // Textured dark concrete/brick barrel-vaulted ribs
-        float brickRow = floor(vUv.x * 46.0);
-        float brickCol = floor(vUv.y * 28.0 + mod(brickRow, 2.0) * 0.5);
-        float stoneVar = hash(vec2(brickRow, brickCol)) * 0.16;
-        float mortar = smoothstep(0.03, 0.08, fract(vUv.x * 46.0)) * smoothstep(0.02, 0.07, fract(vUv.y * 28.0));
+        // Subtle dark brutalist concrete vault ribs (moody obsidian-emerald, never bright green!)
+        float rib = smoothstep(0.0, 0.14, abs(fract(vUv.y * 14.0) - 0.5));
+        float fineGrain = hash(floor(vUv * vec2(180.0, 110.0))) * 0.025;
 
-        vec3 baseVault = vec3(0.085, 0.045, 0.135) * (0.75 + stoneVar) * (0.7 + 0.3 * mortar);
+        vec3 baseVault = vec3(0.010, 0.024, 0.016) * (0.85 + 0.15 * rib) + fineGrain;
 
-        // Soft glowing violet/white architectural spotlight pools washing the arch apex & walls
-        float archHighlight = exp(-pow((vUv.x - 0.5) * 3.1, 2.0)) * 0.55;
-        float railGlowL = exp(-pow((vUv.x - 0.22) * 7.5, 2.0)) * 0.42;
-        float railGlowR = exp(-pow((vUv.x - 0.78) * 7.5, 2.0)) * 0.42;
-        float depthFade = smoothstep(0.0, 0.55, vUv.y) * smoothstep(1.0, 0.35, vUv.y);
+        // Tight, dramatic overhead spotlight pools (high-contrast museum chiaroscuro)
+        float spot1 = exp(-pow((vUv.x - 0.30) * 9.5, 2.0));
+        float spot2 = exp(-pow((vUv.x - 0.50) * 9.5, 2.0));
+        float spot3 = exp(-pow((vUv.x - 0.70) * 9.5, 2.0));
+        float archFade = smoothstep(0.05, 0.55, vUv.y) * smoothstep(0.95, 0.35, vUv.y);
 
-        vec3 lightTint = vec3(0.55, 0.36, 0.74);
-        vec3 col = baseVault + lightTint * (archHighlight + railGlowL + railGlowR) * depthFade * (0.6 + 0.4 * mortar);
+        vec3 lightTint = vec3(0.08, 0.28, 0.16);
+        vec3 col = baseVault + lightTint * (spot1 + spot2 + spot3) * archFade * 0.48;
         gl_FragColor = vec4(col, 1.0);
       }
     `
@@ -112,8 +110,8 @@ function createSoftSpotlightMaterial() {
         float dx = abs(vUv.x - 0.5) / spread;
         float radial = exp(-dx * dx * 2.4);
         float vertical = smoothstep(0.0, 0.12, topY) * smoothstep(1.0, 0.2, topY);
-        float glow = radial * vertical * 0.34;
-        vec3 col = mix(vec3(0.66, 0.46, 0.92), vec3(0.95, 0.88, 1.0), smoothstep(0.45, 0.0, topY));
+        float glow = radial * vertical * 0.16;
+        vec3 col = mix(vec3(0.12, 0.58, 0.32), vec3(0.75, 0.96, 0.84), smoothstep(0.45, 0.0, topY));
         gl_FragColor = vec4(col, glow);
       }
     `
@@ -197,11 +195,11 @@ export function createHelixGroup() {
     fragmentShader: /* glsl */ `
       varying vec2 vUv;
       void main() {
-        float pool1 = exp(-pow((vUv.x - 0.24) * 5.2, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.2, 2.0));
-        float pool2 = exp(-pow((vUv.x - 0.50) * 5.2, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.2, 2.0));
-        float pool3 = exp(-pow((vUv.x - 0.76) * 5.2, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.2, 2.0));
-        vec3 base = vec3(0.045, 0.018, 0.08);
-        vec3 halo = vec3(0.38, 0.22, 0.56) * (pool1 + pool2 + pool3) * 0.72;
+        float pool1 = exp(-pow((vUv.x - 0.24) * 6.5, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.6, 2.0));
+        float pool2 = exp(-pow((vUv.x - 0.50) * 6.5, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.6, 2.0));
+        float pool3 = exp(-pow((vUv.x - 0.76) * 6.5, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.6, 2.0));
+        vec3 base = vec3(0.006, 0.018, 0.011);
+        vec3 halo = vec3(0.08, 0.26, 0.15) * (pool1 + pool2 + pool3) * 0.42;
         gl_FragColor = vec4(base + halo, 1.0);
       }
     `
@@ -210,7 +208,7 @@ export function createHelixGroup() {
   backWall.position.set(0, 0.85, -4.4);
   galleryGroup.add(backWall);
 
-  // 3. Glossy Reflective Dark Terrazzo Gallery Floor with luminous screen light wash
+  // 3. Glossy Reflective Dark Obsidian-Terrazzo Gallery Floor
   const floorMat = new THREE.ShaderMaterial({
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -222,12 +220,11 @@ export function createHelixGroup() {
     fragmentShader: /* glsl */ `
       varying vec2 vUv;
       void main() {
-        // Brighter lavender-plum reflections cast forward from the 3 bright white screens
-        float centerSheen = exp(-pow((vUv.x - 0.5) * 2.5, 2.0)) * smoothstep(0.05, 0.65, vUv.y) * smoothstep(0.98, 0.45, vUv.y);
-        float sideSheenL = exp(-pow((vUv.x - 0.25) * 4.5, 2.0)) * smoothstep(0.1, 0.65, vUv.y);
-        float sideSheenR = exp(-pow((vUv.x - 0.75) * 4.5, 2.0)) * smoothstep(0.1, 0.65, vUv.y);
-        vec3 base = vec3(0.055, 0.024, 0.095);
-        vec3 sheen = vec3(0.36, 0.22, 0.52) * (centerSheen * 0.85 + (sideSheenL + sideSheenR) * 0.42);
+        float centerSheen = exp(-pow((vUv.x - 0.5) * 2.8, 2.0)) * smoothstep(0.05, 0.65, vUv.y) * smoothstep(0.98, 0.45, vUv.y);
+        float sideSheenL = exp(-pow((vUv.x - 0.25) * 4.8, 2.0)) * smoothstep(0.1, 0.65, vUv.y);
+        float sideSheenR = exp(-pow((vUv.x - 0.75) * 4.8, 2.0)) * smoothstep(0.1, 0.65, vUv.y);
+        vec3 base = vec3(0.008, 0.022, 0.014);
+        vec3 sheen = vec3(0.06, 0.22, 0.13) * (centerSheen * 0.65 + (sideSheenL + sideSheenR) * 0.35);
         gl_FragColor = vec4(base + sheen, 1.0);
       }
     `
@@ -239,15 +236,15 @@ export function createHelixGroup() {
 
   // 4. Two Architectural Museum Benches in Foreground (Left & Right — rim-lit!)
   const benchTopMat = new THREE.MeshStandardMaterial({
-    color: 0x26153c,
-    emissive: 0x281542,
+    color: 0x0b301c,
+    emissive: 0x0b361e,
     emissiveIntensity: 0.75,
     roughness: 0.24,
     metalness: 0.48
   });
   const benchLegMat = new THREE.MeshStandardMaterial({
-    color: 0x130820,
-    emissive: 0x10061c,
+    color: 0x051a0f,
+    emissive: 0x05180e,
     emissiveIntensity: 0.5,
     roughness: 0.4
   });

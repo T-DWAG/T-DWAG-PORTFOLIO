@@ -2,206 +2,202 @@ import * as THREE from 'three';
 
 export const PROJECTS = [
   {
-    id: 'vela-skin',
+    id: 'eino-observability',
     indexLabel: '[01]',
-    title: 'VELA SKIN',
-    brandMark: 'V E L A',
-    navItems: ['SKINCARE', 'ABOUT', 'JOURNAL'],
+    title: 'EINO OBSERVABILITY',
+    brandMark: 'EINO // OBS',
+    navItems: ['HOOKS', 'TRACING', 'OTEL'],
     theme: 'light',
-    bgHex: '#efeaf8',
-    inkHex: '#2c1e42',
-    mutedHex: '#6c5a88',
-    accentHex: '#8b5cf6',
-    heroImg: '/vela-hero.jpg',
-    detailImg: '/vela-serum.jpg',
-    roleLines: ['DESIGN', 'DEVELOPMENT', 'MOTION'],
-    info: 'CALM SKINCARE LABEL FOR SENSITIVE SKIN, BUILT AROUND SLOW RITUALS, SOFT BOTANICAL TEXTURES AND HONEST INGREDIENT STORIES.',
+    bgHex: '#e6f4ec',
+    inkHex: '#062114',
+    mutedHex: '#35664b',
+    accentHex: '#0b8742',
+    heroImg: '/tdwag/eino-pain.png',
+    roleLines: ['GO', 'EINO', 'OTEL'],
+    info: 'OBSERVABILITY KIT FOR AGENT APPS: NON-INVASIVE CALLBACK HOOKS CAPTURE CALL CHAINS, TOKEN COST, REDACTION, ADAPTIVE SAMPLING AND LLM-AS-JUDGE SCORING.',
     screens: [
       {
         type: 'lineup',
-        kicker: 'COLLECTION // 01',
-        headingLines: ['Skincare essentials', 'for everyday balance.'],
-        body: 'Three daily botanical formulas cold-pressed for calm barrier repair.',
-        cta: 'VIEW RITUAL',
-        img: '/vela-hero.jpg'
+        kicker: 'PROBLEM // 01',
+        headingLines: ['Debuggable', 'agent chains.'],
+        body: 'Non-invasive callback hooks capture call chains, token cost and tool latency.',
+        cta: 'INSPECT HOOKS',
+        img: '/tdwag/eino-pain.png'
       },
       {
         type: 'hero',
         kicker: '',
-        headingLines: ['Pure care', 'for real skin.'],
-        body: 'Scientifically conscious skincare for a calmer, healthier tomorrow.',
+        headingLines: ['Eino Agent', 'Observability.'],
+        body: 'Production tracing, redaction and OpenTelemetry export for Go agent pipelines.',
         cta: 'EXPLORE',
-        img: '/vela-hero.jpg'
+        img: '/tdwag/eino-pain.png'
       },
       {
         type: 'detail',
-        kicker: 'SERUM',
-        headingLines: ['Radiant', 'Serum'],
-        sub: 'Brightens. Calms. Restores.',
-        bullets: ['HYALURONIC ACID', 'NIACINAMIDE 5%', 'BLUE TANSY OIL', 'LAVENDER DISTILLATE'],
-        cta: 'ADD TO BAG   $68',
-        img: '/vela-serum.jpg'
+        kicker: 'ARCHITECTURE',
+        headingLines: ['Callback', 'Pipeline'],
+        sub: 'Zero-intrusion Go instrumentation.',
+        bullets: ['EINO CALLBACK HANDLER', 'PII REDACTION LAYER', 'ADAPTIVE SAMPLING', 'LLM-AS-JUDGE SCORING'],
+        cta: 'VIEW GITHUB',
+        img: '/tdwag/eino-callback.svg'
       },
       {
         type: 'journal',
-        kicker: 'JOURNAL // 04',
-        headingLines: ['Slow Rituals', '& Botanical Craft'],
-        body: 'Inside our violet-glass apothecary studio in Grasse, France.',
-        cta: 'READ STORY',
-        img: '/vela-serum.jpg'
+        kicker: 'SELF-HOSTED // 04',
+        headingLines: ['OpenTelemetry', 'Span Flow'],
+        body: 'End-to-end trace correlation from HTTP ingress to PostgreSQL pgvector.',
+        cta: 'READ SPEC',
+        img: '/tdwag/eino-flow.svg'
       }
     ]
   },
   {
-    id: 'loophaus-synths',
+    id: 'go-zero-shortlink',
     indexLabel: '[02]',
-    title: 'LOOPHAUS SYNTHS',
-    brandMark: 'LOOPHAUS',
-    navItems: ['MODULAR', 'PATCHES', 'SPECS'],
+    title: 'GO-ZERO SHORTLINK',
+    brandMark: 'ZERO // LINK',
+    navItems: ['SINGLEFLIGHT', 'BLOOM', 'BASE62'],
     theme: 'dark',
-    bgHex: '#12091f',
-    inkHex: '#f5eeff',
-    mutedHex: '#b4a0d6',
-    accentHex: '#e879f9',
-    heroImg: '/loophaus.jpg',
-    detailImg: '/loophaus.jpg',
-    roleLines: ['ART DIRECTION', 'WEBGL AUDIO', 'DESIGN'],
-    info: 'BOUTIQUE ANALOG MODULAR SYNTHESIZER STUDIO IN BERLIN CRAFTING TACTILE DESKTOP INSTRUMENTS AND BROWSER PATCH ARCHIVES.',
+    bgHex: '#03100a',
+    inkHex: '#d6f5e1',
+    mutedHex: '#86a894',
+    accentHex: '#38ff74',
+    heroImg: '/tdwag/blog-projects.png',
+    roleLines: ['GO', 'GO-ZERO', 'REDIS'],
+    info: 'HIGH-CONCURRENCY SHORT-LINK SERVICE: SINGLEFLIGHT MERGES REDIRECT STORMS, BLOOM FILTER BLOCKS DB PENETRATION, SEQUENCE + BASE62 MINTS CODES.',
     screens: [
       {
         type: 'lineup',
-        kicker: 'SERIES // LH-04',
-        headingLines: ['Tactile analog', 'sound sculpture.'],
-        body: 'Six-voice discrete VCO architecture housed in milled violet aluminum.',
-        cta: 'LISTEN DEMOS',
-        img: '/loophaus.jpg'
+        kicker: 'CONCURRENCY // 01',
+        headingLines: ['Merge storms', 'with singleflight.'],
+        body: 'Coalesce concurrent cache-miss redirects into a single downstream lookup.',
+        cta: 'BENCHMARKS',
+        img: '/tdwag/blog-projects.png'
       },
       {
         type: 'hero',
         kicker: '',
-        headingLines: ['Analog warmth,', 'infinite patch.'],
-        body: 'Precision-engineered modular desktop synths for live performers.',
+        headingLines: ['go-zero', 'Short-Link.'],
+        body: 'Singleflight + Bloom Filter + Base62 minting built for high-QPS redirects.',
         cta: 'EXPLORE',
-        img: '/loophaus.jpg'
+        img: '/tdwag/blog-projects.png'
       },
       {
         type: 'detail',
-        kicker: 'HARDWARE',
-        headingLines: ['LH-04', 'Console'],
-        sub: '6-Voice Polyphonic Modular.',
-        bullets: ['DUAL ANALOG FILTERS', 'OLED OSCILLOSCOPE', '32 PATCH POINTS', 'MIDI + CV SYNC'],
-        cta: 'PRE-ORDER   €890',
-        img: '/loophaus.jpg'
+        kicker: 'SYSTEM DESIGN',
+        headingLines: ['Zero-Trust', 'Cache Path'],
+        sub: 'Sub-millisecond hot redirect path.',
+        bullets: ['REDIS BLOOM FILTER', 'SINGLEFLIGHT COALESCING', 'SEQUENCE + BASE62', 'MD5 DEDUPLICATION'],
+        cta: 'SOURCE CODE',
+        img: '/tdwag/blog-home.png'
       },
       {
         type: 'journal',
-        kicker: 'STUDIO // BERLIN',
-        headingLines: ['Patch Library', '& Oscillators'],
-        body: 'Interactive WebAudio patch explorer with real-time CRT waveforms.',
-        cta: 'OPEN SYNTH',
-        img: '/loophaus.jpg'
+        kicker: 'ARTICLE // S04',
+        headingLines: ['Notes on', 'singleflight'],
+        body: 'Why error propagation and context cancellation matter under burst traffic.',
+        cta: 'READ POST',
+        img: '/tdwag/blog-projects.png'
       }
     ]
   },
   {
-    id: 'gallery-nine',
+    id: 'remote-parcel-gis',
     indexLabel: '[03]',
-    title: 'GALLERY NINE',
-    brandMark: 'GALLERY NINE',
-    navItems: ['EXHIBITIONS', 'ARTISTS', 'ABOUT'],
+    title: 'REMOTE PARCEL GIS',
+    brandMark: 'REMOTE // V1',
+    navItems: ['TILING', 'YOLO', 'RASTERIO'],
     theme: 'light',
-    bgHex: '#eae6f4',
-    inkHex: '#1b112c',
-    mutedHex: '#62527e',
-    accentHex: '#7c3aed',
-    heroImg: '/gallery-nine.jpg',
-    detailImg: '/gallery-nine.jpg',
-    roleLines: ['CREATIVE DEV', '3D SPATIAL', 'MOTION'],
-    info: 'CONTEMPORARY DIGITAL EXHIBITION SPACE CURATING LIGHT MONOLITHS, SPATIAL SOUND AND GENERATIVE ARCHITECTURE IN PARIS.',
+    bgHex: '#e6f4ec',
+    inkHex: '#062114',
+    mutedHex: '#35664b',
+    accentHex: '#0b8742',
+    heroImg: '/tdwag/eino-flow.svg',
+    roleLines: ['PYTHON', 'YOLO', 'GIS'],
+    info: 'LARGE REMOTE-SENSING TIFF PARCEL SEGMENTATION PIPELINE: SLIDING WINDOW TILING, YOLO INSTANCE SEGMENTATION, RASTERIO & GEOPANDAS VECTOR MERGE.',
     screens: [
       {
         type: 'lineup',
-        kicker: 'ARCHIVE // 2025',
-        headingLines: ['Light, concrete', 'and quiet space.'],
-        body: 'Nine architectural rooms dedicated to post-digital light sculpture.',
-        cta: 'VISIT ROOMS',
-        img: '/gallery-nine.jpg'
+        kicker: 'PIPELINE // 01',
+        headingLines: ['Windowed TIFF', 'inference.'],
+        body: 'Gigapixel satellite rasters tiled with overlap for clean boundary masks.',
+        cta: 'VIEW TILES',
+        img: '/tdwag/eino-flow.svg'
       },
       {
         type: 'hero',
         kicker: '',
-        headingLines: ['The Violet', 'Between.'],
-        body: 'Apr 12 – May 26, 2025 · Rue de Turenne, Paris.',
+        headingLines: ['Remote-Sensing', 'Parcel GIS.'],
+        body: 'YOLO instance segmentation turned into georeferenced vector polygons.',
         cta: 'EXPLORE',
-        img: '/gallery-nine.jpg'
+        img: '/tdwag/eino-callback.svg'
       },
       {
         type: 'detail',
-        kicker: 'INSTALLATION',
-        headingLines: ['Monolith', 'No. 09'],
-        sub: 'Cast acrylic, UV diodes, terrazzo.',
-        bullets: ['HEIGHT 4.2 METERS', 'GENERATIVE SPECTRUM', '8-CHANNEL AUDIO', 'OPEN UNTIL MIDNIGHT'],
-        cta: 'BOOK TICKET',
-        img: '/gallery-nine.jpg'
+        kicker: 'GEOSPATIAL',
+        headingLines: ['Raster to', 'Vector'],
+        sub: 'GeoPandas spatial deduplication.',
+        bullets: ['SLIDING WINDOW TIFF', 'YOLO SEGMENTATION', 'RASTERIO AFFINE', 'GEOPANDAS MERGE'],
+        cta: 'REPO // V1',
+        img: '/tdwag/eino-pain.png'
       },
       {
         type: 'journal',
-        kicker: 'CURATORIAL',
-        headingLines: ['14 Resident', 'Light Artists'],
-        body: 'Spatial photography, exhibition catalog and interactive floorplan.',
-        cta: 'VIEW ROSTER',
-        img: '/gallery-nine.jpg'
+        kicker: 'ORIGIN // METEOROLOGY',
+        headingLines: ['Domain Data', 'First'],
+        body: 'From meteorological grids to production Go & AI agent backends.',
+        cta: 'WHOAMI',
+        img: '/tdwag/blog-home.png'
       }
     ]
   },
   {
-    id: 'arc-motors',
+    id: 'tdwag-blog-moss',
     indexLabel: '[04]',
-    title: 'ARC MOTORS',
-    brandMark: 'ARC MOTORS',
-    navItems: ['ARC-01', 'AERO', 'RESERVE'],
+    title: 'T-DWAG BLOG & MOSS',
+    brandMark: 'T-DWAG // MOSS',
+    navItems: ['HOME', 'ARTICLES', 'MOSS'],
     theme: 'dark',
-    bgHex: '#0b0a14',
-    inkHex: '#f3f0ff',
-    mutedHex: '#9d95bd',
-    accentHex: '#38bdf8',
-    heroImg: '/arc-motors.jpg',
-    detailImg: '/arc-motors.jpg',
-    roleLines: ['3D SHADERS', 'INTERACTION', 'DIRECTION'],
-    info: 'NEXT-GENERATION ELECTRIC GRAND TOURER LAUNCH PLATFORM FEATURING REAL-TIME CARBON AERO TELEMETRY AND INTERACTIVE LIGHTING.',
+    bgHex: '#03100a',
+    inkHex: '#d6f5e1',
+    mutedHex: '#86a894',
+    accentHex: '#38ff74',
+    heroImg: '/tdwag/chat-moss.png',
+    roleLines: ['GO + GIN', 'PGVECTOR', 'EINO REACT'],
+    info: 'PHOSPHOR TERMINAL PERSONAL BLOG & RESIDENT AI AVATAR MOSS: GO BACKEND, POSTGRESQL + PGVECTOR, SSE STREAMING, MONTHLY QUOTA GUARD.',
     screens: [
       {
         type: 'lineup',
-        kicker: 'TELEMETRY // CFD',
-        headingLines: ['Sculpted by', 'electric air.'],
-        body: '0.19 Cd active carbon aerodynamics tuned for silent velocity.',
-        cta: 'INSPECT AERO',
-        img: '/arc-motors.jpg'
+        kicker: 'BOOT // CRT',
+        headingLines: ['Phosphor', 'terminal UI.'],
+        body: 'Three-pane TUI layout with 1px rules, pixel font and custom SVG cursors.',
+        cta: 'OPEN TUI',
+        img: '/tdwag/boot-login.png'
       },
       {
         type: 'hero',
         kicker: '',
-        headingLines: ['Electric', 'Silence.'],
-        body: '0–100 km/h in 1.9s. Dual-motor torque vectoring hypercar.',
+        headingLines: ['T-DWAG', '& MOSS AI.'],
+        body: 'Space-station blog powered by Go, PostgreSQL 16 and an Eino ReAct agent.',
         cta: 'EXPLORE',
-        img: '/arc-motors.jpg'
+        img: '/tdwag/chat-moss.png'
       },
       {
         type: 'detail',
-        kicker: 'SPECIFICATIONS',
-        headingLines: ['ARC-01', 'Founders'],
-        sub: 'Limited to 99 numbered chassis.',
-        bullets: ['1,420 HP QUAD-DRIVE', '740 KM WLTP RANGE', 'CARBON MONOCOQUE', '800V SOLID-STATE'],
-        cta: 'CONFIGURE',
-        img: '/arc-motors.jpg'
+        kicker: 'RESIDENT AI',
+        headingLines: ['MOSS', 'ReAct Agent'],
+        sub: 'Honest boundaries & source citations.',
+        bullets: ['3 READ-ONLY TOOLS', 'EMBEDDED KNOWLEDGE', 'MONTHLY BUDGET 429', 'EASTER EGG COMMANDS'],
+        cta: 'TALK TO MOSS',
+        img: '/tdwag/blog-home.png'
       },
       {
         type: 'journal',
-        kicker: 'COCKPIT // OS',
-        headingLines: ['Panoramic', 'Night Vision'],
-        body: 'Edge-to-edge OLED glass cockpit engineered for twilight grand touring.',
-        cta: 'ENTER CABIN',
-        img: '/arc-motors.jpg'
+        kicker: 'FRONTEND // S12',
+        headingLines: ['Zero-Build', 'Static Site'],
+        body: 'Pure HTML/CSS/JS frontend talking to embedded Go admin & public APIs.',
+        cta: 'VIEW ARCHIVE',
+        img: '/tdwag/blog-projects.png'
       }
     ]
   }
@@ -248,15 +244,24 @@ function drawPill(ctx, x, y, w, h, strokeColor, textColor, label) {
   ctx.textBaseline = 'alphabetic';
 }
 
-function drawImageCover(ctx, img, x, y, w, h) {
+function drawImageContain(ctx, img, x, y, w, h, pad = 16, borderCol = 'rgba(6, 33, 20, 0.14)') {
+  // Clean editorial showcase frame so technical diagrams/screenshots never collide with serif typography
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = borderCol;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, y, w, h);
+
   const iw = img.naturalWidth;
   const ih = img.naturalHeight;
-  const scale = Math.max(w / iw, h / ih);
-  const sw = w / scale;
-  const sh = h / scale;
-  const sx = (iw - sw) * 0.5;
-  const sy = (ih - sh) * 0.5;
-  ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+  const availW = w - pad * 2;
+  const availH = h - pad * 2;
+  const scale = Math.min(availW / iw, availH / ih);
+  const dw = iw * scale;
+  const dh = ih * scale;
+  const dx = x + (w - dw) * 0.5;
+  const dy = y + (h - dh) * 0.5;
+  ctx.drawImage(img, 0, 0, iw, ih, dx, dy, dw, dh);
 }
 
 function paintScreenCanvas(canvas, project, screenIdx, img = null) {
@@ -266,55 +271,42 @@ function paintScreenCanvas(canvas, project, screenIdx, img = null) {
   const screen = project.screens[screenIdx % project.screens.length];
   const isLight = project.theme === 'light';
 
-  // Base background
   ctx.fillStyle = project.bgHex;
   ctx.fillRect(0, 0, W, H);
 
-  // Draw photorealistic image background with clean editorial blend
+  // Subtle architectural grid lines in the background (super clean editorial feel)
+  ctx.strokeStyle = isLight ? 'rgba(6, 33, 20, 0.045)' : 'rgba(56, 255, 116, 0.05)';
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx < W; gx += 64) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, H);
+    ctx.stroke();
+  }
+
+  // Right-hand framed visual showcase (ZERO overlap with left serif title or top nav!)
   if (img) {
     ctx.save();
-    if (screen.type === 'lineup') {
-      // Split editorial framing
-      drawImageCover(ctx, img, W * 0.44, 110, W * 0.52, H - 170);
-    } else {
-      drawImageCover(ctx, img, 0, 0, W, H);
-      // Soft gradient fade on the left for ultra-legible editorial typography
-      const grad = ctx.createLinearGradient(0, 0, W * 0.72, 0);
-      if (isLight) {
-        grad.addColorStop(0, 'rgba(222, 211, 240, 0.94)');
-        grad.addColorStop(0.48, 'rgba(232, 224, 245, 0.76)');
-        grad.addColorStop(0.82, 'rgba(239, 234, 248, 0.08)');
-        grad.addColorStop(1, 'rgba(239, 234, 248, 0.0)');
-      } else {
-        grad.addColorStop(0, 'rgba(12, 6, 24, 0.92)');
-        grad.addColorStop(0.5, 'rgba(12, 6, 24, 0.65)');
-        grad.addColorStop(0.85, 'rgba(12, 6, 24, 0.14)');
-        grad.addColorStop(1, 'rgba(12, 6, 24, 0.0)');
-      }
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, W, H);
-    }
+    const frameX = W * 0.48;
+    const frameY = 128;
+    const frameW = W * 0.465;
+    const frameH = H - 196;
+    const borderCol = isLight ? 'rgba(6, 33, 20, 0.16)' : 'rgba(56, 255, 116, 0.28)';
+    drawImageContain(ctx, img, frameX, frameY, frameW, frameH, 14, borderCol);
     ctx.restore();
   }
 
-  // Subtle top bar legibility scrim so nav links never collide with background photography
-  const topGrad = ctx.createLinearGradient(0, 0, 0, 125);
-  topGrad.addColorStop(0, isLight ? 'rgba(239, 234, 248, 0.88)' : 'rgba(12, 6, 24, 0.82)');
-  topGrad.addColorStop(1, isLight ? 'rgba(239, 234, 248, 0)' : 'rgba(12, 6, 24, 0)');
-  ctx.fillStyle = topGrad;
-  ctx.fillRect(0, 0, W, 125);
-
-  // Subtle violet editorial color grade wash
-  ctx.fillStyle = isLight ? 'rgba(139, 92, 246, 0.05)' : 'rgba(124, 58, 237, 0.08)';
+  // Subtle emerald phosphor wash
+  ctx.fillStyle = isLight ? 'rgba(11, 135, 66, 0.03)' : 'rgba(56, 255, 116, 0.035)';
   ctx.fillRect(0, 0, W, H);
 
-  // Top Website Navigation Bar
+  // Top Navigation Bar
   ctx.fillStyle = project.inkHex;
-  ctx.font = '500 28px "Inter", sans-serif';
-  ctx.fillText(project.brandMark, 68, 76);
+  ctx.font = '500 26px "JetBrains Mono", monospace';
+  ctx.fillText(project.brandMark, 68, 74);
 
   ctx.fillStyle = project.inkHex;
-  ctx.globalAlpha = 0.78;
+  ctx.globalAlpha = 0.75;
   ctx.font = '500 17px "JetBrains Mono", monospace';
   let navX = W - 430;
   project.navItems.forEach((item) => {
@@ -323,7 +315,6 @@ function paintScreenCanvas(canvas, project, screenIdx, img = null) {
   });
   ctx.globalAlpha = 1.0;
 
-  // Left Editorial Content Column
   let curY = 232;
   if (screen.kicker) {
     ctx.fillStyle = project.accentHex;
@@ -331,21 +322,13 @@ function paintScreenCanvas(canvas, project, screenIdx, img = null) {
     ctx.fillText(screen.kicker, 68, curY - 46);
   }
 
-  // Big Editorial Serif Headline (crisp high-contrast editorial typography)
-  ctx.fillStyle = screen.type === 'hero' && isLight ? '#ffffff' : project.inkHex;
-  if (screen.type === 'hero' && isLight) {
-    ctx.shadowColor = 'rgba(56, 32, 98, 0.42)';
-    ctx.shadowBlur = 20;
-    ctx.shadowOffsetY = 3;
-  }
-  ctx.font = '500 84px "Cormorant Garamond", Georgia, serif';
+  ctx.fillStyle = project.inkHex;
+  ctx.font = '600 80px "Cormorant Garamond", Georgia, serif';
   screen.headingLines.forEach((line, idx) => {
-    ctx.fillText(line, 68, curY + idx * 84);
+    ctx.fillText(line, 68, curY + idx * 82);
   });
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetY = 0;
 
-  curY += screen.headingLines.length * 84 + 26;
+  curY += screen.headingLines.length * 82 + 26;
 
   if (screen.type === 'detail') {
     ctx.fillStyle = project.accentHex;
@@ -355,7 +338,7 @@ function paintScreenCanvas(canvas, project, screenIdx, img = null) {
 
     ctx.fillStyle = project.mutedHex;
     ctx.font = '500 16px "JetBrains Mono", monospace';
-    ctx.fillText('KEY SPECIFICATIONS', 68, curY);
+    ctx.fillText('KEY ARCHITECTURE', 68, curY);
     curY += 34;
 
     ctx.fillStyle = project.inkHex;
@@ -365,9 +348,8 @@ function paintScreenCanvas(canvas, project, screenIdx, img = null) {
     });
     curY += 28;
   } else {
-    ctx.fillStyle = screen.type === 'hero' && isLight ? '#4b3b66' : project.mutedHex;
+    ctx.fillStyle = project.mutedHex;
     ctx.font = '400 24px "Inter", sans-serif';
-    // Wrap body cleanly at ~36 chars
     const words = (screen.body || '').split(' ');
     let line = '';
     for (const w of words) {
@@ -385,7 +367,6 @@ function paintScreenCanvas(canvas, project, screenIdx, img = null) {
     }
   }
 
-  // Editorial Pill CTA
   const ctaW = Math.max(196, (screen.cta || 'EXPLORE').length * 14 + 54);
   drawPill(
     ctx,
@@ -393,7 +374,7 @@ function paintScreenCanvas(canvas, project, screenIdx, img = null) {
     Math.min(curY + 12, H - 115),
     ctaW,
     54,
-    isLight ? 'rgba(44, 30, 66, 0.55)' : 'rgba(232, 121, 249, 0.65)',
+    isLight ? 'rgba(6, 33, 20, 0.55)' : 'rgba(56, 255, 116, 0.65)',
     project.inkHex,
     screen.cta || 'EXPLORE'
   );
@@ -404,7 +385,6 @@ export function createProjectTexture(project, screenIdx = 1, onImageReady = null
   canvas.width = 1280;
   canvas.height = 800;
 
-  // Immediate first paint
   paintScreenCanvas(canvas, project, screenIdx, null);
 
   const tex = new THREE.CanvasTexture(canvas);

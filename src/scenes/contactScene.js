@@ -11,17 +11,17 @@ export function createContactGroup() {
   let dustMesh = null;
   let basePositions = null;
 
-  // Ambient floating magenta/violet vinyl dust motes (immediate render)
+  // Ambient floating phosphor-green & cyan dust motes
   const dustCount = 450;
   const dustPos = new Float32Array(dustCount * 3);
   const dustCol = new Float32Array(dustCount * 3);
-  const cMag = new THREE.Color(0xe879f9);
-  const cCrim = new THREE.Color(0xf43f5e);
+  const cGlow = new THREE.Color(0x38ff74);
+  const cCyan = new THREE.Color(0x22d3ee);
   for (let i = 0; i < dustCount; i++) {
     dustPos[i * 3] = (Math.random() - 0.5) * 10;
     dustPos[i * 3 + 1] = (Math.random() - 0.5) * 6;
     dustPos[i * 3 + 2] = -4.5 + Math.random() * 7.0;
-    const c = Math.random() > 0.45 ? cMag : cCrim;
+    const c = Math.random() > 0.35 ? cGlow : cCyan;
     dustCol[i * 3] = c.r;
     dustCol[i * 3 + 1] = c.g;
     dustCol[i * 3 + 2] = c.b;
@@ -115,10 +115,11 @@ export function createContactGroup() {
         const jy = (Math.random() - 0.5) * 0.035;
         pts.push(nx * 5.8 + jx, ny * 3.25 + jy, z);
 
-        // Rich neon violet / magenta / crimson saturation boost matching step_29_shot_6.png!
-        const nr = Math.min(1.0, r * 1.28 + 0.06);
-        const ng = Math.min(1.0, g * 0.72);
-        const nb = Math.min(1.0, b * 1.25 + 0.08);
+        // Phosphor Emerald / Mint / Cyan-Green LiDAR grading matching T-DWAG
+        const lumBoost = Math.pow(lum, 0.85);
+        const nr = Math.min(1.0, lumBoost * 0.24 + (r > 0.55 ? 0.08 : 0.01));
+        const ng = Math.min(1.0, lumBoost * 1.18 + 0.08);
+        const nb = Math.min(1.0, lumBoost * 0.56 + 0.04);
         cols.push(nr, ng, nb);
       }
     }

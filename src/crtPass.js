@@ -53,9 +53,9 @@ export const CRTShader = {
         uv.x += noise * 0.028 * bandMask;
       }
 
-      // Outer CRT bezel mask
+      // Outer CRT bezel mask (deep green-black)
       if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
-        gl_FragColor = vec4(0.01, 0.003, 0.024, 1.0);
+        gl_FragColor = vec4(0.006, 0.024, 0.014, 1.0);
         return;
       }
 

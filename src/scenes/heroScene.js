@@ -1,0 +1,296 @@
+import * as THREE from 'three';
+
+export function createHeroGroup() {
+  const group = new THREE.Group();
+
+  // 1. Bold Curved Violet/Magenta CRT Perspective Grid + Stepped Silhouette Echo
+  const gridGeo = new THREE.PlaneGeometry(18.5, 11.5, 1, 1);
+  const gridMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: {
+      uTime: { value: 0 },
+      uMouse: { value: new THREE.Vector2(0, 0) }
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform vec2 uMouse;
+      varying vec2 vUv;
+
+      void main() {
+        vec2 p = vUv * 2.0 - 1.0;
+        float r2 = dot(p, p);
+        vec2 curved = p * (1.0 + r2 * 0.25) + uMouse * 0.035;
+
+        // Bold sweeping CRT violet/magenta latitude & meridian grid lines
+        vec2 gridUv = curved * vec2(8.5, 5.2);
+        vec2 f = abs(fract(gridUv - 0.5) - 0.5) / max(fwidth(gridUv), vec2(0.001));
+        float line = 1.0 - min(min(f.x, f.y), 1.0);
+
+        // Stepped digital silhouette halo echoing head & shoulders on the CRT grid
+        vec2 q = floor((curved - vec2(uMouse.x * 0.06, 0.0)) * vec2(36.0, 28.0)) / vec2(36.0, 28.0);
+        float headEcho = length((q - vec2(0.0, 0.22)) * vec2(1.42, 1.04));
+        float neckEcho = max(abs(q.x) * 3.5, abs(q.y + 0.34) * 2.2);
+        float shoulderEcho = length((q - vec2(0.0, -0.92)) * vec2(0.92, 1.85));
+        float sil = min(min(headEcho, neckEcho), shoulderEcho);
+        float echoMask = smoothstep(0.76, 0.54, sil) * smoothstep(0.32, 0.48, sil);
+
+        vec2 subUv = curved * vec2(44.0, 32.0);
+        vec2 sf = abs(fract(subUv - 0.5) - 0.5) / max(fwidth(subUv), vec2(0.001));
+        float subLine = (1.0 - min(min(sf.x, sf.y), 1.0)) * echoMask;
+
+        float radialFade = smoothstep(1.65, 0.2, length(p));
+        vec3 col = vec3(0.56, 0.16, 0.94) * line * 0.88 * radialFade;
+        col += vec3(0.76, 0.28, 1.0) * subLine * 0.82;
+        col += vec3(0.9, 0.3, 0.9) * echoMask * 0.09;
+
+        float sweep = exp(-pow((vUv.y - fract(uTime * 0.08)) * 18.0, 2.0));
+        col += vec3(0.65, 0.25, 1.0) * line * sweep * 0.35;
+
+        float alpha = clamp(max(line * 0.85, subLine * 0.9 + echoMask * 0.12) * radialFade, 0.0, 1.0);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `
+  });
+  const gridPlane = new THREE.Mesh(gridGeo, gridMat);
+  gridPlane.position.set(0, 0, -3.5);
+  group.add(gridPlane);
+
+  // 2. High-Density Seamless 3D Voxel Bust with Localized Surgical Cursor Disintegration
+  const voxelPivot = new THREE.Group();
+  group.add(voxelPivot);
+
+  let voxels = [];
+  let instanced = null;
+  const dummy = new THREE.Object3D();
+  const tempColor = new THREE.Color();
+
+  const trail = [];
+  const MAX_TRAIL = 12;
+  let shockwave = 0;
+
+  const glitchPalette = [
+    new THREE.Color(0xff9f43), // amber
+    new THREE.Color(0x38f2ff), // cyan
+    new THREE.Color(0xf052ff), // magenta
+    new THREE.Color(0xffffff), // phosphor white
+    new THREE.Color(0x7c3aed)  // violet
+  ];
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.src = '/portrait.jpg';
+  img.onload = () => {
+    const gridW = 92;
+    const gridH = 96;
+    const off = document.createElement('canvas');
+    off.width = gridW;
+    off.height = gridH;
+    const ctx = off.getContext('2d');
+    ctx.drawImage(img, 0, 0, img.width, img.height * 0.94, 0, 0, gridW, gridH);
+    const data = ctx.getImageData(0, 0, gridW, gridH).data;
+
+    const cPlum = new THREE.Color(0x210942);
+    const cDeepViolet = new THREE.Color(0x5b21b6);
+    const cNeonViolet = new THREE.Color(0x9356fa);
+    const cLavender = new THREE.Color(0xdfd0ff);
+    const cPhosphorWhite = new THREE.Color(0xfcfaff);
+
+    const step = 0.062;
+    const built = [];
+
+    for (let py = 0; py < gridH; py++) {
+      for (let px = 0; px < gridW; px++) {
+        const idx = (py * gridW + px) * 4;
+        const r = data[idx] / 255;
+        const g = data[idx + 1] / 255;
+        const b = data[idx + 2] / 255;
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const maxC = Math.max(r, g, b);
+
+        if (maxC < 0.04) continue;
+
+        const nx = (px / (gridW - 1)) * 2 - 1;
+        const ny = 1 - (py / (gridH - 1)) * 2;
+
+        const bottomFade = THREE.MathUtils.smoothstep(ny, -1.0, -0.78);
+        if (bottomFade < 0.05) continue;
+
+        // Smooth tonal curve so eyes/jaw remain crisp & natural (no harsh black hollows!)
+        const inFace = Math.abs(nx) < 0.34 && ny > -0.15 && ny < 0.52;
+        const liftedLum = inFace ? 0.14 + lum * 1.18 : lum * 1.28;
+        const boostedLum = Math.pow(THREE.MathUtils.clamp(liftedLum, 0, 1), 0.82);
+
+        const baseColor = new THREE.Color();
+        if (boostedLum < 0.2) {
+          baseColor.copy(cPlum).lerp(cDeepViolet, boostedLum / 0.2);
+        } else if (boostedLum < 0.48) {
+          baseColor.copy(cDeepViolet).lerp(cNeonViolet, (boostedLum - 0.2) / 0.28);
+        } else if (boostedLum < 0.78) {
+          baseColor.copy(cNeonViolet).lerp(cLavender, (boostedLum - 0.48) / 0.3);
+        } else {
+          baseColor.copy(cLavender).lerp(cPhosphorWhite, (boostedLum - 0.78) / 0.22);
+        }
+
+        const blueRim = Math.max(0, b - r) * 1.5;
+        if (blueRim > 0.08) {
+          baseColor.lerp(new THREE.Color(0x93c5fd), Math.min(blueRim * 0.45, 0.4));
+        }
+
+        baseColor.multiplyScalar(0.28 + 0.72 * bottomFade);
+
+        // Smooth continuous 3D bust curvature (eliminates horizontal row seams!)
+        const headCenterY = 0.22;
+        const headRad = Math.max(0, 1.0 - (nx * nx * 2.9 + (ny - headCenterY) * (ny - headCenterY) * 2.0));
+        const noseRidge = Math.exp(-((nx * nx) * 38.0 + (ny - 0.14) * (ny - 0.14) * 16.0)) * 0.22;
+        const torsoRad = Math.max(0, 1.0 - (nx * nx * 1.15 + (ny + 0.85) * (ny + 0.85) * 1.4)) * 0.52;
+        const zDepth = Math.sqrt(headRad) * 0.98 + noseRidge + torsoRad + boostedLum * 0.18 - 0.38;
+
+        const h1 = Math.sin(px * 12.9898 + py * 78.233) * 43758.5453;
+        const h2 = Math.sin(px * 93.9898 + py * 67.345) * 28461.1234;
+        const rand1 = (h1 - Math.floor(h1)) * 2 - 1;
+        const rand2 = (h2 - Math.floor(h2)) * 2 - 1;
+
+        built.push({
+          bx: nx * (gridW * step * 0.47),
+          by: ny * (gridH * step * 0.49) - 0.05,
+          bz: zDepth,
+          ox: 0,
+          oy: 0,
+          oz: 0,
+          vx: 0,
+          vy: 0,
+          vz: 0,
+          rx: rand1,
+          ry: rand2,
+          energy: 0,
+          baseColor,
+          glitchCol: glitchPalette[Math.abs(Math.floor(h1)) % glitchPalette.length]
+        });
+      }
+    }
+
+    voxels = built;
+
+    // Seamless crisp phosphor tiles (0.93 width/height eliminates dark horizontal cracks while keeping mosaic texture!)
+    const boxGeo = new THREE.BoxGeometry(step * 0.93, step * 0.93, step * 1.85);
+    const boxMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+    instanced = new THREE.InstancedMesh(boxGeo, boxMat, voxels.length);
+    voxels.forEach((v, i) => {
+      dummy.position.set(v.bx, v.by, v.bz);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      instanced.setMatrixAt(i, dummy.matrix);
+      instanced.setColorAt(i, v.baseColor);
+    });
+    instanced.instanceMatrix.needsUpdate = true;
+    if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
+    voxelPivot.add(instanced);
+  };
+
+  function triggerShockwave() {
+    shockwave = 0.75;
+  }
+
+  let prevMouseX = 0;
+  let prevMouseY = 0;
+
+  function update(time, mouse, dt = 0.016) {
+    gridMat.uniforms.uTime.value = time;
+    gridMat.uniforms.uMouse.value.copy(mouse);
+
+    // Smooth real 3D head turn tracking the cursor
+    const targetRotY = mouse.x * 0.52;
+    const targetRotX = -mouse.y * 0.2;
+    voxelPivot.rotation.y += (targetRotY - voxelPivot.rotation.y) * 0.08;
+    voxelPivot.rotation.x += (targetRotX - voxelPivot.rotation.x) * 0.08;
+    voxelPivot.position.y = Math.sin(time * 1.2) * 0.035;
+
+    const speed = Math.hypot(mouse.x - prevMouseX, mouse.y - prevMouseY);
+    prevMouseX = mouse.x;
+    prevMouseY = mouse.y;
+
+    const worldMX = mouse.x * 3.0;
+    const worldMY = mouse.y * 2.35;
+    if (speed > 0.002) {
+      trail.unshift({ x: worldMX, y: worldMY, power: Math.min(0.95, 0.25 + speed * 5.5) });
+      if (trail.length > MAX_TRAIL) trail.pop();
+    }
+    for (let t = trail.length - 1; t >= 0; t--) {
+      trail[t].power *= 0.86;
+      if (trail[t].power < 0.03) trail.splice(t, 1);
+    }
+
+    if (shockwave > 0) {
+      shockwave = Math.max(0, shockwave - dt * 2.6);
+    }
+
+    if (instanced && voxels.length > 0) {
+      const springK = 18.0 * dt;
+      const damp = 0.78;
+      const cosR = Math.cos(-voxelPivot.rotation.y);
+      const maxDisp = 0.44;
+
+      for (let i = 0; i < voxels.length; i++) {
+        const v = voxels[i];
+
+        let impulse = shockwave * 0.42;
+        for (let t = 0; t < trail.length; t++) {
+          const tp = trail[t];
+          const lx = tp.x * cosR;
+          const dx = v.bx - lx;
+          const dy = v.by - tp.y;
+          const d2 = dx * dx + dy * dy;
+          // Refined localized cursor disintegration radius (keeps portrait silhouette iconic!)
+          if (d2 < 0.44) {
+            const falloff = (1.0 - d2 / 0.44) * tp.power;
+            impulse = Math.max(impulse, falloff);
+            v.vx += (dx * 0.75 + v.rx * 0.42) * falloff * 0.048;
+            v.vy += (dy * 0.65 + v.ry * 0.42) * falloff * 0.048;
+            v.vz += (0.45 + Math.abs(v.rx) * 0.55) * falloff * 0.075;
+          }
+        }
+
+        if (shockwave > 0.08) {
+          v.vx += v.rx * shockwave * 0.055;
+          v.vy += v.ry * shockwave * 0.055;
+          v.vz += shockwave * 0.08;
+        }
+
+        v.vx = (v.vx - v.ox * springK) * damp;
+        v.vy = (v.vy - v.oy * springK) * damp;
+        v.vz = (v.vz - v.oz * springK) * damp;
+        v.ox = THREE.MathUtils.clamp(v.ox + v.vx, -maxDisp, maxDisp);
+        v.oy = THREE.MathUtils.clamp(v.oy + v.vy, -maxDisp, maxDisp);
+        v.oz = THREE.MathUtils.clamp(v.oz + v.vz, -maxDisp, maxDisp * 1.4);
+
+        v.energy = Math.max(v.energy * 0.88, impulse);
+
+        dummy.position.set(v.bx + v.ox, v.by + v.oy, v.bz + v.oz);
+        const s = 1.0 + v.energy * 0.14;
+        dummy.scale.set(s, s, 1.0);
+        dummy.updateMatrix();
+        instanced.setMatrixAt(i, dummy.matrix);
+
+        if (v.energy > 0.06) {
+          tempColor.copy(v.baseColor).lerp(v.glitchCol, Math.min(0.92, v.energy * 1.15));
+          instanced.setColorAt(i, tempColor);
+        } else {
+          instanced.setColorAt(i, v.baseColor);
+        }
+      }
+      instanced.instanceMatrix.needsUpdate = true;
+      if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
+    }
+  }
+
+  return { group, update, triggerShockwave };
+}

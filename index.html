@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jules Marran — Violet Signal CRT Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Silkscreen:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Subtle CRT Screen Glass Bezel -->
+  <div id="crt-bezel" aria-hidden="true"></div>
+
+  <!-- Stage 0: Authentic Retro CRT Preloader -->
+  <div id="loader" class="loader">
+    <div class="loader-center">
+      <div class="loader-label">LOADING</div>
+      <div class="loader-bar-track">
+        <div id="loader-bar-fill" class="loader-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Minimal Borderless CRT Top Chrome -->
+  <header id="hud" class="hud">
+    <button id="brand-btn" class="chrome-btn chrome-brand" type="button">JULES MARRAN</button>
+
+    <button id="close-view-btn" class="chrome-btn chrome-close hidden" type="button">
+      &gt; CLOSE &lt;
+    </button>
+
+    <div class="hud-right">
+      <button id="talk-btn" class="chrome-btn chrome-talk" type="button">
+        LET'S TALK<span class="talk-dot"></span>
+      </button>
+      <button id="menu-btn" class="chrome-btn chrome-menu" type="button">
+        MENU<span class="menu-bars">≡</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Stage 1: Hero Overlay -->
+  <section id="hero-overlay" class="stage-overlay active">
+    <div class="hero-left">
+      <h1 class="hero-name">JULES MARRAN</h1>
+      <div class="hero-subrow">
+        <span>// PORTFOLIO</span>
+        <span>@2026</span>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <p class="hero-bio">
+        <span>INDEPENDENT</span> <span>CREATIVE</span> <span>CODER</span><br />
+        <span>BUILDING</span> <span>BRILLIANT</span> <span>WEBSITES</span><br />
+        <span>FOR</span> <span>AMBITIOUS</span> <span>FOUNDERS</span> <span>AND</span><br />
+        <span>WORLDWIDE</span> <span>BRANDS</span>
+      </p>
+    </div>
+
+    <div id="scroll-cue" class="scroll-cue">[ SCROLL TO ENTER HELIX ↓ ]</div>
+  </section>
+
+  <!-- Stage 2A: Light-Mode Project Helix Overlay -->
+  <section id="helix-overlay" class="stage-overlay">
+    <aside class="selected-work">
+      <div class="sw-heading">SELECTED WORK</div>
+      <ul id="sw-list" class="sw-list">
+        <li><button class="sw-item active" data-index="0" type="button"><span class="sw-dot">•</span> [01] VELA SKIN</button></li>
+        <li><button class="sw-item" data-index="1" type="button"><span class="sw-dot">•</span> [02] LOOPHAUS SYNTHS</button></li>
+        <li><button class="sw-item" data-index="2" type="button"><span class="sw-dot">•</span> [03] GALLERY NINE</button></li>
+        <li><button class="sw-item" data-index="3" type="button"><span class="sw-dot">•</span> [04] ARC MOTORS</button></li>
+      </ul>
+    </aside>
+
+    <div class="helix-hint">SCROLL TO ROTATE · CLICK PORTAL TO ENTER</div>
+  </section>
+
+  <!-- Stage 2B: Dark Vaulted Gallery Overlay -->
+  <section id="gallery-overlay" class="stage-overlay">
+    <div class="gallery-bottom-bar">
+      <div class="gal-col gal-col-project">
+        <div class="meta-label">PROJECT</div>
+        <div id="gal-title" class="meta-project">VELA SKIN</div>
+      </div>
+
+      <div class="gal-col gal-col-info">
+        <div class="meta-label">INFO</div>
+        <div id="gal-info" class="meta-info">
+          CALM SKINCARE LABEL FOR SENSITIVE SKIN, BUILT AROUND SLOW RITUALS, SOFT BOTANICAL TEXTURES AND HONEST INGREDIENT STORIES.
+        </div>
+      </div>
+
+      <div class="gal-col gal-col-role">
+        <div class="meta-label">ROLE</div>
+        <div id="gal-role" class="meta-role">DESIGN<br />DEVELOPMENT<br />MOTION</div>
+      </div>
+
+      <div id="gal-thumbs" class="gallery-thumbs"></div>
+    </div>
+  </section>
+
+  <!-- Stage 3: Point-Cloud Record Shop Contact Overlay -->
+  <section id="contact-overlay" class="stage-overlay">
+    <div id="contact-frame" class="contact-frame">
+      <span class="crosshair ch-tl">+</span>
+      <span class="crosshair ch-tr">+</span>
+      <span class="crosshair ch-bl">+</span>
+      <span class="crosshair ch-br">+</span>
+
+      <div class="dotted-smiley" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="46" height="46">
+          <circle cx="32" cy="7" r="2.2" />
+          <circle cx="42" cy="9.5" r="2.2" />
+          <circle cx="50.5" cy="16" r="2.2" />
+          <circle cx="55.5" cy="25.5" r="2.2" />
+          <circle cx="56" cy="36" r="2.2" />
+          <circle cx="51.5" cy="46" r="2.2" />
+          <circle cx="44" cy="53" r="2.2" />
+          <circle cx="34" cy="56.5" r="2.2" />
+          <circle cx="24" cy="55.5" r="2.2" />
+          <circle cx="15" cy="50" r="2.2" />
+          <circle cx="9.5" cy="41.5" r="2.2" />
+          <circle cx="8" cy="31" r="2.2" />
+          <circle cx="10.5" cy="21" r="2.2" />
+          <circle cx="16.5" cy="13" r="2.2" />
+          <circle cx="23.5" cy="8.5" r="2.2" />
+          <circle cx="23" cy="25" r="2.5" />
+          <circle cx="41" cy="25" r="2.5" />
+          <circle cx="21" cy="38" r="2.1" />
+          <circle cx="26" cy="42" r="2.1" />
+          <circle cx="32" cy="43.5" r="2.1" />
+          <circle cx="38" cy="42" r="2.1" />
+          <circle cx="43" cy="38" r="2.1" />
+        </svg>
+      </div>
+
+      <h2 class="contact-heading">LET'S TALK ABOUT<br />YOUR NEXT PROJECT</h2>
+      <p class="contact-sub">SEND A QUICK BRIEF AND I GET BACK TO YOU IN 24HRS</p>
+
+      <div class="contact-links">
+        <a href="#linkedin" class="contact-link" data-action="copy" data-value="linkedin.com/in/julesmarran">&gt; LINKEDIN</a>
+        <a href="#x" class="contact-link" data-action="copy" data-value="x.com/julesmarran">&gt; X</a>
+        <a href="#mail" class="contact-link" data-action="brief">&gt; MAIL</a>
+        <a href="#instagram" class="contact-link" data-action="copy" data-value="instagram.com/julesmarran">&gt; INSTAGRAM</a>
+      </div>
+    </div>
+
+    <button id="peek-shop-btn" class="chrome-btn peek-shop-btn" type="button">
+      [ HIDE UI · EXPLORE RECORD SHOP ]
+    </button>
+  </section>
+
+  <!-- Minimal CRT Terminal Menu Overlay -->
+  <div id="menu-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="crt-modal">
+      <div class="modal-head">
+        <span class="modal-tag">SIGNAL // DIRECTORY</span>
+        <button id="menu-close-btn" class="chrome-btn" type="button">&gt; CLOSE &lt;</button>
+      </div>
+      <nav class="menu-nav">
+        <button class="menu-row" data-goto="0" type="button">
+          <span class="mr-idx">[01]</span>
+          <span class="mr-title">VOXEL PORTRAIT</span>
+          <span class="mr-sub">HERO · CURSOR DISINTEGRATION</span>
+        </button>
+        <button class="menu-row" data-goto="1" type="button">
+          <span class="mr-idx">[02]</span>
+          <span class="mr-title">SELECTED WORK</span>
+          <span class="mr-sub">3D PORTAL HELIX · VAULTED GALLERY</span>
+        </button>
+        <button class="menu-row" data-goto="2" type="button">
+          <span class="mr-idx">[03]</span>
+          <span class="mr-title">RECORD SHOP</span>
+          <span class="mr-sub">POINT-CLOUD LOUNGE · CONTACT</span>
+        </button>
+      </nav>
+      <div class="modal-foot">
+        <button id="toggle-crt-btn" class="chrome-btn" type="button">[ CRT TELEVISION: ON ]</button>
+        <button id="toggle-audio-btn" class="chrome-btn" type="button">[ CRT HUM AUDIO: OFF ]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Brief Modal -->
+  <div id="brief-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="crt-modal">
+      <div class="modal-head">
+        <span class="modal-tag">TRANSMISSION // QUICK BRIEF</span>
+        <button id="brief-close-btn" class="chrome-btn" type="button">&gt; CLOSE &lt;</button>
+      </div>
+      <form id="brief-form" class="brief-form">
+        <label>
+          <span>NAME / STUDIO</span>
+          <input type="text" required placeholder="ALEX // STUDIO NOVA" />
+        </label>
+        <label>
+          <span>EMAIL</span>
+          <input type="email" required placeholder="alex@studionova.io" />
+        </label>
+        <label>
+          <span>PROJECT BRIEF</span>
+          <textarea rows="3" required placeholder="Interactive WebGL site, launch timeline, scope..."></textarea>
+        </label>
+        <button class="chrome-btn brief-submit" type="submit">&gt; TRANSMIT BRIEF &lt;</button>
+      </form>
+      <div id="brief-sent" class="brief-sent hidden">
+        SIGNAL RECEIVED // REPLY WITHIN 24HRS
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

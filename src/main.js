@@ -1,0 +1,460 @@
+import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { createCRTPass } from './crtPass.js';
+import { createHeroGroup } from './scenes/heroScene.js';
+import { createHelixGroup } from './scenes/helixScene.js';
+import { createContactGroup } from './scenes/contactScene.js';
+import { PROJECTS } from './projects.js';
+
+// DOM References
+const canvas = document.getElementById('webgl-canvas');
+const loaderEl = document.getElementById('loader');
+const loaderFill = document.getElementById('loader-bar-fill');
+
+const heroOverlay = document.getElementById('hero-overlay');
+const helixOverlay = document.getElementById('helix-overlay');
+const galleryOverlay = document.getElementById('gallery-overlay');
+const contactOverlay = document.getElementById('contact-overlay');
+
+const closeViewBtn = document.getElementById('close-view-btn');
+const brandBtn = document.getElementById('brand-btn');
+const talkBtn = document.getElementById('talk-btn');
+const menuBtn = document.getElementById('menu-btn');
+const menuOverlay = document.getElementById('menu-overlay');
+const menuCloseBtn = document.getElementById('menu-close-btn');
+const toggleCrtBtn = document.getElementById('toggle-crt-btn');
+const toggleAudioBtn = document.getElementById('toggle-audio-btn');
+
+const swItems = Array.from(document.querySelectorAll('.sw-item'));
+
+const galTitle = document.getElementById('gal-title');
+const galInfo = document.getElementById('gal-info');
+const galRole = document.getElementById('gal-role');
+const galThumbs = document.getElementById('gal-thumbs');
+
+const contactFrame = document.getElementById('contact-frame');
+const peekShopBtn = document.getElementById('peek-shop-btn');
+
+const briefModal = document.getElementById('brief-modal');
+const briefCloseBtn = document.getElementById('brief-close-btn');
+const briefForm = document.getElementById('brief-form');
+const briefSent = document.getElementById('brief-sent');
+const toastEl = document.getElementById('toast');
+
+// Optional Subtle WebAudio CRT Hum & Transition Click
+let audioCtx = null;
+let humGain = null;
+let audioOn = false;
+
+function toggleAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 60; // subtle 60Hz CRT transformer hum
+    humGain = audioCtx.createGain();
+    humGain.gain.value = 0;
+    osc.connect(humGain).connect(audioCtx.destination);
+    osc.start();
+  }
+  audioOn = !audioOn;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  humGain.gain.setTargetAtTime(audioOn ? 0.015 : 0, audioCtx.currentTime, 0.15);
+  toggleAudioBtn.textContent = `[ CRT HUM AUDIO: ${audioOn ? 'ON' : 'OFF'} ]`;
+}
+
+function playStaticBlip() {
+  if (!audioOn || !audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(55, audioCtx.currentTime + 0.09);
+  g.gain.setValueAtTime(0.04, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.09);
+  osc.connect(g).connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.1);
+}
+
+// Three.js Setup
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const scene = new THREE.Scene();
+const darkBg = new THREE.Color(0x04010a);
+const lightBg = new THREE.Color(0xf2eff8);
+scene.background = darkBg.clone();
+
+const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 0, 6.2);
+
+scene.add(new THREE.AmbientLight(0xd8b4fe, 0.45));
+
+// Post-Processing Composer + Authentic CRT Shader
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const crtPass = createCRTPass();
+composer.addPass(crtPass);
+
+// Build 3 Stage Groups
+const hero = createHeroGroup();
+const helix = createHelixGroup();
+const contact = createContactGroup();
+
+scene.add(hero.group);
+scene.add(helix.group);
+scene.add(contact.group);
+
+// Discrete Snap State Machine (Zero Overlapping Transition Bugs!)
+// state: 0 = Hero | 1..4 = Helix Portals [01]..[04] | 5 = Contact Record Shop
+const MAX_STATE = 5;
+let targetState = 0;
+let smoothState = 0;
+let prevNonContactState = 0;
+let inGallery = false;
+let crtEnabled = true;
+let glitchTimer = 0;
+let wheelLockUntil = 0;
+let peekingShop = false;
+
+const mouse = new THREE.Vector2(0, 0);
+const raycaster = new THREE.Raycaster();
+
+function triggerGlitch(amount = 0.85) {
+  glitchTimer = Math.max(glitchTimer, amount);
+  playStaticBlip();
+}
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.remove('hidden');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+}
+
+function setState(nextState) {
+  const clamped = THREE.MathUtils.clamp(nextState, 0, MAX_STATE);
+  if (inGallery) exitGallery(false);
+  if (clamped !== targetState) {
+    if (targetState < MAX_STATE) prevNonContactState = targetState;
+    targetState = clamped;
+    triggerGlitch(0.8);
+    if (clamped < MAX_STATE && peekingShop) {
+      peekingShop = false;
+      contactFrame.classList.remove('peeking');
+      peekShopBtn.textContent = '[ HIDE UI · EXPLORE RECORD SHOP ]';
+    }
+    syncUI();
+  }
+}
+
+function renderGalleryThumbs(urls, activeSlot = 1) {
+  galThumbs.innerHTML = '';
+  for (let i = 0; i < 4; i++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'gal-thumb' + (i === activeSlot ? ' active' : '');
+    if (urls[i]) {
+      btn.style.backgroundImage = `url(${urls[i]})`;
+    }
+    btn.title = `View Screen 0${i + 1}`;
+    btn.addEventListener('click', () => {
+      galThumbs.querySelectorAll('.gal-thumb').forEach((el) => el.classList.remove('active'));
+      btn.classList.add('active');
+      helix.setFocusedScreen(i);
+      triggerGlitch(0.3);
+    });
+    galThumbs.appendChild(btn);
+  }
+}
+
+function enterGallery(projectIdx) {
+  inGallery = true;
+  triggerGlitch(1.0);
+  const proj = PROJECTS[projectIdx];
+  galTitle.textContent = proj.title;
+  galInfo.textContent = proj.info;
+  galRole.innerHTML = proj.roleLines.join('<br />');
+
+  helix.setGalleryMode(true, projectIdx, (urls) => {
+    const activeIdx = Array.from(galThumbs.children).findIndex((el) => el.classList.contains('active'));
+    renderGalleryThumbs(urls, activeIdx >= 0 ? activeIdx : 1);
+  });
+
+  syncUI();
+}
+
+function exitGallery(withGlitch = true) {
+  inGallery = false;
+  if (withGlitch) triggerGlitch(0.7);
+  helix.setGalleryMode(false);
+  syncUI();
+}
+
+function syncUI() {
+  const isHero = targetState === 0 && !inGallery;
+  const isHelix = targetState >= 1 && targetState <= 4 && !inGallery;
+  const isContact = targetState === 5 && !inGallery;
+
+  heroOverlay.classList.toggle('active', isHero);
+  helixOverlay.classList.toggle('active', isHelix);
+  galleryOverlay.classList.toggle('active', inGallery);
+  contactOverlay.classList.toggle('active', isContact);
+
+  // Show top-center "> CLOSE <" inside Gallery View OR Contact View (matching reference shots 5 & 6!)
+  closeViewBtn.classList.toggle('hidden', !(inGallery || isContact));
+
+  // Highlight active item in SELECTED WORK list
+  const portalIdx = THREE.MathUtils.clamp(targetState - 1, 0, PROJECTS.length - 1);
+  swItems.forEach((btn, idx) => btn.classList.toggle('active', idx === portalIdx));
+
+  // Light CRT HUD adaptation strictly in Helix mode
+  document.body.classList.toggle('light-hud', isHelix);
+}
+
+// Retro CRT Preloader Sequence
+let loadPct = 8;
+const loadTimer = setInterval(() => {
+  loadPct += Math.floor(Math.random() * 18) + 10;
+  if (loadPct >= 100) {
+    loadPct = 100;
+    clearInterval(loadTimer);
+    loaderFill.style.width = '100%';
+    setTimeout(() => {
+      loaderEl.classList.add('done');
+      triggerGlitch(0.55);
+    }, 180);
+  } else {
+    loaderFill.style.width = `${loadPct}%`;
+  }
+}, 55);
+
+// Input Listeners
+window.addEventListener('mousemove', (e) => {
+  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+});
+
+// Snap-one-per-scroll wheel handler (exact match to official description!)
+window.addEventListener(
+  'wheel',
+  (e) => {
+    if (inGallery || !menuOverlay.classList.contains('hidden') || !briefModal.classList.contains('hidden')) {
+      return;
+    }
+    const now = performance.now();
+    if (now < wheelLockUntil || Math.abs(e.deltaY) < 12) return;
+    wheelLockUntil = now + 420;
+    setState(targetState + (e.deltaY > 0 ? 1 : -1));
+  },
+  { passive: true }
+);
+
+// Keyboard support (ArrowUp/Down, Escape, Enter)
+window.addEventListener('keydown', (e) => {
+  if (!menuOverlay.classList.contains('hidden') || !briefModal.classList.contains('hidden')) {
+    if (e.key === 'Escape') {
+      menuOverlay.classList.add('hidden');
+      briefModal.classList.add('hidden');
+    }
+    return;
+  }
+  if (e.key === 'Escape') {
+    if (inGallery) exitGallery();
+    else if (targetState === 5) setState(prevNonContactState);
+  } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+    if (!inGallery) setState(targetState + 1);
+  } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+    if (!inGallery) setState(targetState - 1);
+  } else if (e.key === 'Enter' && targetState >= 1 && targetState <= 4 && !inGallery) {
+    enterGallery(targetState - 1);
+  }
+});
+
+// Touch swipe support
+let touchStartY = 0;
+window.addEventListener('touchstart', (e) => {
+  touchStartY = e.touches[0].clientY;
+});
+window.addEventListener('touchend', (e) => {
+  if (inGallery) return;
+  const dy = touchStartY - e.changedTouches[0].clientY;
+  if (Math.abs(dy) > 36) {
+    setState(targetState + (dy > 0 ? 1 : -1));
+  }
+});
+
+// Canvas Click: Shockwave on Hero OR Open Portal on Helix
+canvas.addEventListener('click', (e) => {
+  if (inGallery) return;
+
+  if (targetState === 0) {
+    hero.triggerShockwave();
+    triggerGlitch(0.45);
+    return;
+  }
+
+  if (targetState >= 1 && targetState <= 4) {
+    const clickMouse = new THREE.Vector2(
+      (e.clientX / window.innerWidth) * 2 - 1,
+      -(e.clientY / window.innerHeight) * 2 + 1
+    );
+    raycaster.setFromCamera(clickMouse, camera);
+    const hits = raycaster.intersectObjects(helix.cards, false);
+    if (hits.length > 0) {
+      const idx = hits[0].object.userData.projectIndex;
+      if (idx === targetState - 1) {
+        enterGallery(idx);
+      } else {
+        setState(idx + 1);
+      }
+    }
+  }
+});
+
+// HUD & Menu Wiring
+brandBtn.addEventListener('click', () => setState(0));
+talkBtn.addEventListener('click', () => setState(5));
+closeViewBtn.addEventListener('click', () => {
+  if (inGallery) exitGallery();
+  else if (targetState === 5) setState(prevNonContactState);
+});
+
+swItems.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const idx = Number(btn.dataset.index);
+    if (targetState === idx + 1) {
+      enterGallery(idx);
+    } else {
+      setState(idx + 1);
+    }
+  });
+});
+
+peekShopBtn.addEventListener('click', () => {
+  peekingShop = !peekingShop;
+  contactFrame.classList.toggle('peeking', peekingShop);
+  peekShopBtn.textContent = peekingShop
+    ? '[ SHOW CONTACT UI ]'
+    : '[ HIDE UI · EXPLORE RECORD SHOP ]';
+});
+
+menuBtn.addEventListener('click', () => menuOverlay.classList.remove('hidden'));
+menuCloseBtn.addEventListener('click', () => menuOverlay.classList.add('hidden'));
+document.querySelectorAll('.menu-row').forEach((row) => {
+  row.addEventListener('click', () => {
+    menuOverlay.classList.add('hidden');
+    const g = Number(row.dataset.goto);
+    setState(g === 0 ? 0 : g === 1 ? 1 : 5);
+  });
+});
+
+toggleCrtBtn.addEventListener('click', () => {
+  crtEnabled = !crtEnabled;
+  crtPass.uniforms.uEnabled.value = crtEnabled ? 1.0 : 0.0;
+  document.getElementById('crt-bezel').style.opacity = crtEnabled ? '1' : '0';
+  toggleCrtBtn.textContent = `[ CRT TELEVISION: ${crtEnabled ? 'ON' : 'OFF'} ]`;
+});
+
+toggleAudioBtn.addEventListener('click', toggleAudio);
+
+// Contact links
+document.querySelectorAll('.contact-link').forEach((link) => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (link.dataset.action === 'brief') {
+      briefForm.classList.remove('hidden');
+      briefSent.classList.add('hidden');
+      briefModal.classList.remove('hidden');
+    } else {
+      const val = link.dataset.value;
+      navigator.clipboard?.writeText(val).catch(() => {});
+      showToast(`COPIED // ${val}`);
+    }
+  });
+});
+
+briefCloseBtn.addEventListener('click', () => briefModal.classList.add('hidden'));
+briefForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  briefForm.classList.add('hidden');
+  briefSent.classList.remove('hidden');
+  triggerGlitch(0.4);
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
+});
+
+syncUI();
+
+// Main Render Loop
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.getElapsedTime();
+
+  smoothState += (targetState - smoothState) * 0.1;
+
+  if (glitchTimer > 0) {
+    glitchTimer = Math.max(0, glitchTimer - dt * 2.1);
+  }
+
+  const isLightHelix = targetState >= 1 && targetState <= 4 && !inGallery;
+  const targetBgColor = isLightHelix ? lightBg : darkBg;
+  scene.background.lerp(targetBgColor, 0.12);
+
+  crtPass.uniforms.uTime.value = elapsed;
+  crtPass.uniforms.uGlitch.value = glitchTimer;
+  crtPass.uniforms.uLightMode.value += ((isLightHelix ? 1.0 : 0.0) - crtPass.uniforms.uLightMode.value) * 0.12;
+
+  // Stage Visibility & Smooth Morph Transitions
+  const showHero = smoothState < 0.85 && !inGallery;
+  const showHelix = (smoothState >= 0.25 && smoothState <= 4.75) || inGallery;
+  const showContact = smoothState > 4.25 && !inGallery;
+
+  hero.group.visible = showHero;
+  if (showHero) {
+    // Hero shrinks & tilts cleanly into the first tile position as you scroll into Helix!
+    const t = THREE.MathUtils.clamp(smoothState, 0, 1);
+    hero.group.position.set(-t * 2.2, t * 2.8, -t * 3.0);
+    hero.group.rotation.z = -t * 0.25;
+    hero.group.scale.setScalar(1.0 - t * 0.32);
+    hero.update(elapsed, mouse, dt);
+  }
+
+  helix.group.visible = showHelix;
+  if (showHelix) {
+    if (!inGallery) {
+      const enterT = THREE.MathUtils.clamp(1.0 - smoothState, 0, 1);
+      const exitT = THREE.MathUtils.clamp(smoothState - 4.0, 0, 1);
+      helix.group.position.y = -enterT * 5.2 + exitT * 5.2;
+      helix.group.position.z = -(enterT + exitT) * 2.5;
+    } else {
+      helix.group.position.set(0, 0, 0);
+    }
+    const portalIndex = THREE.MathUtils.clamp(targetState - 1, 0, PROJECTS.length - 1);
+    helix.update(elapsed, mouse, portalIndex);
+  }
+
+  contact.group.visible = showContact;
+  if (showContact) {
+    const enterC = THREE.MathUtils.clamp(5.0 - smoothState, 0, 1);
+    contact.group.position.z = -enterC * 3.8;
+    contact.update(elapsed, mouse);
+  }
+
+  composer.render();
+}
+
+animate();

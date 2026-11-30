@@ -217,22 +217,33 @@ function syncUI() {
   document.body.classList.toggle('light-hud', isHelix);
 }
 
-// Retro CRT Preloader Sequence
-let loadPct = 8;
-const loadTimer = setInterval(() => {
-  loadPct += Math.floor(Math.random() * 18) + 10;
-  if (loadPct >= 100) {
-    loadPct = 100;
-    clearInterval(loadTimer);
-    loaderFill.style.width = '100%';
-    setTimeout(() => {
-      loaderEl.classList.add('done');
-      triggerGlitch(0.55);
-    }, 180);
-  } else {
-    loaderFill.style.width = `${loadPct}%`;
-  }
-}, 55);
+// Authentic T-DWAG CRT Boot Intro (from blog_build/frontend/vendor/crt-boot.js)
+const bootHandled =
+  window.CrtBoot &&
+  window.CrtBoot.start({
+    onDone: () => {
+      triggerGlitch(0.65);
+    }
+  });
+
+if (!bootHandled) {
+  loaderEl.classList.remove('hidden');
+  let loadPct = 8;
+  const loadTimer = setInterval(() => {
+    loadPct += Math.floor(Math.random() * 18) + 10;
+    if (loadPct >= 100) {
+      loadPct = 100;
+      clearInterval(loadTimer);
+      loaderFill.style.width = '100%';
+      setTimeout(() => {
+        loaderEl.classList.add('done');
+        triggerGlitch(0.55);
+      }, 180);
+    } else {
+      loaderFill.style.width = `${loadPct}%`;
+    }
+  }, 55);
+}
 
 // Input Listeners
 window.addEventListener('mousemove', (e) => {

@@ -19,8 +19,8 @@
   <!-- Subtle CRT Screen Glass Bezel -->
   <div id="crt-bezel" aria-hidden="true"></div>
 
-  <!-- Stage 0: Phosphor CRT Preloader -->
-  <div id="loader" class="loader">
+  <!-- Stage 0: Fallback Preloader (hidden when CrtBoot takes over) -->
+  <div id="loader" class="loader hidden">
     <div class="loader-center">
       <div class="loader-label">BOOT // T-DWAG</div>
       <div class="loader-bar-track">
@@ -248,6 +248,7 @@
 
   <div id="toast" class="toast hidden"></div>
 
+  <script src="/tdwag/crt-boot.js"></script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

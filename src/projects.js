@@ -13,6 +13,7 @@ export const PROJECTS = [
     mutedHex: '#35664b',
     accentHex: '#0b8742',
     heroImg: '/tdwag/eino-pain.png',
+    repoUrl: 'https://github.com/T-DWAG/agent-observability',
     roleLines: ['GO', 'EINO', 'OTEL'],
     info: 'OBSERVABILITY KIT FOR AGENT APPS: NON-INVASIVE CALLBACK HOOKS CAPTURE CALL CHAINS, TOKEN COST, REDACTION, ADAPTIVE SAMPLING AND LLM-AS-JUDGE SCORING.',
     screens: [
@@ -63,6 +64,7 @@ export const PROJECTS = [
     mutedHex: '#86a894',
     accentHex: '#38ff74',
     heroImg: '/tdwag/blog-projects.png',
+    repoUrl: 'https://github.com/T-DWAG/zeroProject',
     roleLines: ['GO', 'GO-ZERO', 'REDIS'],
     info: 'HIGH-CONCURRENCY SHORT-LINK SERVICE: SINGLEFLIGHT MERGES REDIRECT STORMS, BLOOM FILTER BLOCKS DB PENETRATION, SEQUENCE + BASE62 MINTS CODES.',
     screens: [
@@ -113,6 +115,7 @@ export const PROJECTS = [
     mutedHex: '#35664b',
     accentHex: '#0b8742',
     heroImg: '/tdwag/eino-flow.svg',
+    repoUrl: 'https://github.com/T-DWAG/remote_v1',
     roleLines: ['PYTHON', 'YOLO', 'GIS'],
     info: 'LARGE REMOTE-SENSING TIFF PARCEL SEGMENTATION PIPELINE: SLIDING WINDOW TILING, YOLO INSTANCE SEGMENTATION, RASTERIO & GEOPANDAS VECTOR MERGE.',
     screens: [
@@ -163,6 +166,7 @@ export const PROJECTS = [
     mutedHex: '#86a894',
     accentHex: '#38ff74',
     heroImg: '/tdwag/chat-moss.png',
+    repoUrl: 'https://github.com/T-DWAG',
     roleLines: ['GO + GIN', 'PGVECTOR', 'EINO REACT'],
     info: 'PHOSPHOR TERMINAL PERSONAL BLOG & RESIDENT AI AVATAR MOSS: GO BACKEND, POSTGRESQL + PGVECTOR, SSE STREAMING, MONTHLY QUOTA GUARD.',
     screens: [
@@ -284,8 +288,18 @@ function paintScreenCanvas(canvas, project, screenIdx, img = null) {
     ctx.stroke();
   }
 
-  // Right-hand framed visual showcase (ZERO overlap with left serif title or top nav!)
-  if (img) {
+  // Distinct 3-screen curatorial rhythm so gallery screens are readable and never repetitive!
+  if (screen.type === 'lineup' && img) {
+    // Screen 01: Full-width visual / architecture showcase with crisp minimal caption
+    drawImageContain(ctx, img, 64, 114, W - 128, H - 208, 18, isLight ? 'rgba(6, 33, 20, 0.16)' : 'rgba(56, 255, 116, 0.3)');
+    ctx.fillStyle = project.inkHex;
+    ctx.font = '500 22px "JetBrains Mono", monospace';
+    ctx.fillText(`${screen.kicker || 'DIAGRAM'} — ${screen.headingLines.join(' ')}`, 64, H - 46);
+    return;
+  }
+
+  // Right-hand framed visual showcase for Hero screen
+  if (img && screen.type !== 'detail') {
     ctx.save();
     const frameX = W * 0.48;
     const frameY = 128;
@@ -315,48 +329,58 @@ function paintScreenCanvas(canvas, project, screenIdx, img = null) {
   });
   ctx.globalAlpha = 1.0;
 
-  let curY = 232;
+  let curY = screen.type === 'detail' ? 190 : 232;
   if (screen.kicker) {
     ctx.fillStyle = project.accentHex;
-    ctx.font = '500 18px "JetBrains Mono", monospace';
-    ctx.fillText(screen.kicker, 68, curY - 46);
+    ctx.font = '500 20px "JetBrains Mono", monospace';
+    ctx.fillText(screen.kicker, 68, curY - 44);
   }
 
   ctx.fillStyle = project.inkHex;
-  ctx.font = '600 80px "Cormorant Garamond", Georgia, serif';
-  screen.headingLines.forEach((line, idx) => {
-    ctx.fillText(line, 68, curY + idx * 82);
-  });
-
-  curY += screen.headingLines.length * 82 + 26;
-
+  ctx.font = screen.type === 'detail' ? '600 72px "Cormorant Garamond", Georgia, serif' : '600 84px "Cormorant Garamond", Georgia, serif';
   if (screen.type === 'detail') {
+    ctx.fillText(screen.headingLines.join(' '), 68, curY);
+    curY += 56;
     ctx.fillStyle = project.accentHex;
-    ctx.font = '400 22px "Inter", sans-serif';
+    ctx.font = '400 28px "Inter", sans-serif';
     ctx.fillText(screen.sub || '', 68, curY);
-    curY += 54;
+    curY += 68;
 
-    ctx.fillStyle = project.mutedHex;
-    ctx.font = '500 16px "JetBrains Mono", monospace';
-    ctx.fillText('KEY ARCHITECTURE', 68, curY);
-    curY += 34;
+    // Large, high-legibility 2x2 architectural spec grid (readable even at 3D distance!)
+    const bullets = screen.bullets || [];
+    bullets.forEach((b, bIdx) => {
+      const colX = bIdx % 2 === 0 ? 68 : 650;
+      const rowY = curY + Math.floor(bIdx / 2) * 110;
+      ctx.fillStyle = isLight ? 'rgba(6, 33, 20, 0.05)' : 'rgba(56, 255, 116, 0.07)';
+      ctx.fillRect(colX, rowY - 42, 540, 84);
+      ctx.strokeStyle = isLight ? 'rgba(6, 33, 20, 0.16)' : 'rgba(56, 255, 116, 0.28)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(colX, rowY - 42, 540, 84);
 
-    ctx.fillStyle = project.inkHex;
-    (screen.bullets || []).forEach((b) => {
-      ctx.fillText(`•  ${b}`, 68, curY);
-      curY += 32;
+      ctx.fillStyle = project.accentHex;
+      ctx.font = '500 20px "JetBrains Mono", monospace';
+      ctx.fillText(`0${bIdx + 1}`, colX + 24, rowY + 6);
+
+      ctx.fillStyle = project.inkHex;
+      ctx.font = '500 28px "JetBrains Mono", monospace';
+      ctx.fillText(b, colX + 76, rowY + 8);
     });
-    curY += 28;
+    curY += 230;
   } else {
+    screen.headingLines.forEach((line, idx) => {
+      ctx.fillText(line, 68, curY + idx * 86);
+    });
+    curY += screen.headingLines.length * 86 + 26;
+
     ctx.fillStyle = project.mutedHex;
-    ctx.font = '400 24px "Inter", sans-serif';
+    ctx.font = '400 26px "Inter", sans-serif';
     const words = (screen.body || '').split(' ');
     let line = '';
     for (const w of words) {
-      if ((line + w).length > 34) {
+      if ((line + w).length > 32) {
         ctx.fillText(line.trim(), 68, curY);
         line = w + ' ';
-        curY += 34;
+        curY += 36;
       } else {
         line += w + ' ';
       }

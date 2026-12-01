@@ -31,6 +31,7 @@ const swItems = Array.from(document.querySelectorAll('.sw-item'));
 const galTitle = document.getElementById('gal-title');
 const galInfo = document.getElementById('gal-info');
 const galRole = document.getElementById('gal-role');
+const galSourceLink = document.getElementById('gal-source-link');
 const galThumbs = document.getElementById('gal-thumbs');
 
 const contactFrame = document.getElementById('contact-frame');
@@ -180,10 +181,11 @@ function enterGallery(projectIdx) {
   galTitle.textContent = proj.title;
   galInfo.textContent = proj.info;
   galRole.innerHTML = proj.roleLines.join('<br />');
+  galSourceLink.href = proj.repoUrl;
 
   helix.setGalleryMode(true, projectIdx, (urls) => {
     const activeIdx = Array.from(galThumbs.children).findIndex((el) => el.classList.contains('active'));
-    renderGalleryThumbs(urls, activeIdx >= 0 ? activeIdx : 1);
+    renderGalleryThumbs(urls, activeIdx >= 0 ? activeIdx : 3);
   });
 
   syncUI();

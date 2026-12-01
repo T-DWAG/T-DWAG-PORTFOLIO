@@ -380,7 +380,7 @@ export function createHelixGroup() {
   let smoothIndex = 0;
   let smoothVelocity = 0;
   let dollyKick = 0;
-  let focusedScreen = 1;
+  let focusedScreen = 3; // 0: left zoom, 1: center zoom, 2: right zoom, 3: wide museum overview
 
   function loadProjectIntoGallery(projectIdx, onThumbsReady) {
     activeProjectIndex = projectIdx;
@@ -413,13 +413,13 @@ export function createHelixGroup() {
     helixGroup.visible = !enabled;
     galleryGroup.visible = enabled;
     if (enabled) {
-      focusedScreen = 1;
+      focusedScreen = 3; // Start with dramatic wide 3-screen museum overview
       loadProjectIntoGallery(projectIdx, onThumbsReady);
     }
   }
 
   function setFocusedScreen(idx) {
-    focusedScreen = idx === 3 ? 1 : idx;
+    focusedScreen = idx; // 0..2 zoom into left/center/right screen; 3 = wide museum overview
   }
 
   function update(time, mouse, targetPortalIndex) {
@@ -479,11 +479,17 @@ export function createHelixGroup() {
     }
 
     if (galleryGroup.visible) {
-      const targetPanX = (focusedScreen - 1) * -1.4 - mouse.x * 0.34;
-      const targetPanY = mouse.y * 0.14;
-      screenPivot.position.x += (targetPanX - screenPivot.position.x) * 0.08;
-      screenPivot.position.y += (targetPanY - screenPivot.position.y) * 0.08;
-      galleryGroup.rotation.y += (mouse.x * 0.04 - galleryGroup.rotation.y) * 0.06;
+      // Smoothly zoom & pan right up to the selected gallery screen (or pull back for wide overview on slot 3)
+      const isOverview = focusedScreen === 3;
+      const targetPanX = isOverview ? -mouse.x * 0.34 : (1 - focusedScreen) * 3.25 - mouse.x * 0.14;
+      const targetPanY = isOverview ? mouse.y * 0.14 : -0.18 + mouse.y * 0.08;
+      const targetPanZ = isOverview ? 0.0 : 4.25;
+      const targetRotY = isOverview ? mouse.x * 0.04 : (focusedScreen - 1) * -0.14;
+
+      screenPivot.position.x += (targetPanX - screenPivot.position.x) * 0.09;
+      screenPivot.position.y += (targetPanY - screenPivot.position.y) * 0.09;
+      screenPivot.position.z += (targetPanZ - screenPivot.position.z) * 0.09;
+      galleryGroup.rotation.y += (targetRotY - galleryGroup.rotation.y) * 0.08;
     }
   }
 

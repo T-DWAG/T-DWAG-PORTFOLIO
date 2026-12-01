@@ -424,6 +424,25 @@ body.light-hud .chrome-btn:hover {
   color: var(--ink-light);
 }
 
+.gal-source-btn {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 4px 10px;
+  border: 1px solid rgba(56, 255, 116, 0.55);
+  color: var(--glow);
+  text-decoration: none;
+  font-family: var(--font-pixel);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  background: rgba(3, 16, 10, 0.72);
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.gal-source-btn:hover {
+  background: var(--glow);
+  color: #03100a;
+}
+
 .meta-info {
   font-family: var(--font-pixel);
   font-size: 0.66rem;

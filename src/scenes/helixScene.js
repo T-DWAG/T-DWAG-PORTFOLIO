@@ -67,20 +67,22 @@ function createVaultedHallShaderMaterial() {
       }
 
       void main() {
-        // Subtle dark brutalist concrete vault ribs (moody obsidian-emerald, never bright green!)
+        // Architectural dark concrete barrel-vaulted ribs + ceiling bounce light
         float rib = smoothstep(0.0, 0.14, abs(fract(vUv.y * 14.0) - 0.5));
-        float fineGrain = hash(floor(vUv * vec2(180.0, 110.0))) * 0.025;
+        float fineGrain = hash(floor(vUv * vec2(180.0, 110.0))) * 0.022;
 
-        vec3 baseVault = vec3(0.010, 0.024, 0.016) * (0.85 + 0.15 * rib) + fineGrain;
+        vec3 baseVault = vec3(0.008, 0.02, 0.013) * (0.82 + 0.18 * rib) + fineGrain;
 
-        // Tight, dramatic overhead spotlight pools (high-contrast museum chiaroscuro)
-        float spot1 = exp(-pow((vUv.x - 0.30) * 9.5, 2.0));
-        float spot2 = exp(-pow((vUv.x - 0.50) * 9.5, 2.0));
-        float spot3 = exp(-pow((vUv.x - 0.70) * 9.5, 2.0));
-        float archFade = smoothstep(0.05, 0.55, vUv.y) * smoothstep(0.95, 0.35, vUv.y);
+        // Upward museum bounce light above the 3 track spotlights + side rail grazing light
+        float spot1 = exp(-pow((vUv.x - 0.30) * 8.0, 2.0));
+        float spot2 = exp(-pow((vUv.x - 0.50) * 8.0, 2.0));
+        float spot3 = exp(-pow((vUv.x - 0.70) * 8.0, 2.0));
+        float railL = exp(-pow((vUv.x - 0.18) * 14.0, 2.0)) * 0.45;
+        float railR = exp(-pow((vUv.x - 0.82) * 14.0, 2.0)) * 0.45;
+        float archFade = smoothstep(0.05, 0.5, vUv.y) * smoothstep(0.96, 0.3, vUv.y);
 
-        vec3 lightTint = vec3(0.08, 0.28, 0.16);
-        vec3 col = baseVault + lightTint * (spot1 + spot2 + spot3) * archFade * 0.48;
+        vec3 lightTint = vec3(0.11, 0.38, 0.22);
+        vec3 col = baseVault + lightTint * (spot1 + spot2 + spot3 + railL + railR) * archFade * 0.62;
         gl_FragColor = vec4(col, 1.0);
       }
     `
@@ -104,14 +106,15 @@ function createSoftSpotlightMaterial() {
     fragmentShader: /* glsl */ `
       varying vec2 vUv;
       void main() {
-        // vUv.y = 1 at top ceiling lamp, 0 at bottom floor
+        // Parabolic museum spotlight cone: crisp bright source at top, soft atmospheric wash down the wall
         float topY = 1.0 - vUv.y;
-        float spread = mix(0.08, 0.52, topY);
+        float spread = mix(0.05, 0.46, pow(topY, 0.85));
         float dx = abs(vUv.x - 0.5) / spread;
-        float radial = exp(-dx * dx * 2.4);
-        float vertical = smoothstep(0.0, 0.12, topY) * smoothstep(1.0, 0.2, topY);
-        float glow = radial * vertical * 0.16;
-        vec3 col = mix(vec3(0.12, 0.58, 0.32), vec3(0.75, 0.96, 0.84), smoothstep(0.45, 0.0, topY));
+        float radial = exp(-dx * dx * 2.2);
+        float vertical = smoothstep(0.0, 0.08, topY) * smoothstep(1.0, 0.15, topY);
+        float hotCore = exp(-dx * dx * 8.0) * exp(-topY * 5.0) * 0.45;
+        float glow = radial * vertical * 0.28 + hotCore;
+        vec3 col = mix(vec3(0.14, 0.68, 0.36), vec3(0.86, 0.98, 0.9), smoothstep(0.55, 0.0, topY));
         gl_FragColor = vec4(col, glow);
       }
     `
@@ -240,11 +243,12 @@ export function createHelixGroup() {
     fragmentShader: /* glsl */ `
       varying vec2 vUv;
       void main() {
-        float pool1 = exp(-pow((vUv.x - 0.24) * 6.5, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.6, 2.0));
-        float pool2 = exp(-pow((vUv.x - 0.50) * 6.5, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.6, 2.0));
-        float pool3 = exp(-pow((vUv.x - 0.76) * 6.5, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.6, 2.0));
-        vec3 base = vec3(0.006, 0.018, 0.011);
-        vec3 halo = vec3(0.08, 0.26, 0.15) * (pool1 + pool2 + pool3) * 0.42;
+        // Parabolic wall-washer light pools behind each of the 3 screens
+        float pool1 = exp(-pow((vUv.x - 0.31) * 7.2, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.1, 2.0));
+        float pool2 = exp(-pow((vUv.x - 0.50) * 7.2, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.1, 2.0));
+        float pool3 = exp(-pow((vUv.x - 0.69) * 7.2, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.1, 2.0));
+        vec3 base = vec3(0.005, 0.015, 0.009);
+        vec3 halo = vec3(0.12, 0.42, 0.24) * (pool1 + pool2 + pool3) * 0.65;
         gl_FragColor = vec4(base + halo, 1.0);
       }
     `
@@ -253,7 +257,7 @@ export function createHelixGroup() {
   backWall.position.set(0, 0.85, -4.4);
   galleryGroup.add(backWall);
 
-  // 3. Glossy Reflective Dark Obsidian-Terrazzo Gallery Floor
+  // 3. Glossy Reflective Dark Obsidian-Terrazzo Gallery Floor with 3 spotlight pools
   const floorMat = new THREE.ShaderMaterial({
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -265,11 +269,12 @@ export function createHelixGroup() {
     fragmentShader: /* glsl */ `
       varying vec2 vUv;
       void main() {
-        float centerSheen = exp(-pow((vUv.x - 0.5) * 2.8, 2.0)) * smoothstep(0.05, 0.65, vUv.y) * smoothstep(0.98, 0.45, vUv.y);
-        float sideSheenL = exp(-pow((vUv.x - 0.25) * 4.8, 2.0)) * smoothstep(0.1, 0.65, vUv.y);
-        float sideSheenR = exp(-pow((vUv.x - 0.75) * 4.8, 2.0)) * smoothstep(0.1, 0.65, vUv.y);
-        vec3 base = vec3(0.008, 0.022, 0.014);
-        vec3 sheen = vec3(0.06, 0.22, 0.13) * (centerSheen * 0.65 + (sideSheenL + sideSheenR) * 0.35);
+        float poolL = exp(-pow((vUv.x - 0.31) * 7.5, 2.0)) * exp(-pow((vUv.y - 0.58) * 5.2, 2.0));
+        float poolC = exp(-pow((vUv.x - 0.50) * 7.5, 2.0)) * exp(-pow((vUv.y - 0.58) * 5.2, 2.0));
+        float poolR = exp(-pow((vUv.x - 0.69) * 7.5, 2.0)) * exp(-pow((vUv.y - 0.58) * 5.2, 2.0));
+        float aisle = exp(-pow((vUv.x - 0.5) * 2.4, 2.0)) * smoothstep(0.02, 0.65, vUv.y);
+        vec3 base = vec3(0.006, 0.018, 0.011);
+        vec3 sheen = vec3(0.11, 0.38, 0.22) * ((poolL + poolC + poolR) * 0.68 + aisle * 0.22);
         gl_FragColor = vec4(base + sheen, 1.0);
       }
     `
@@ -333,23 +338,23 @@ export function createHelixGroup() {
   galleryKeyLight.position.set(0, 5, 2);
   galleryGroup.add(galleryKeyLight);
 
-  // 6. Three Side-by-Side Luminous Gallery Screens + Flat Floor Reflections + Soft Spotlight Glow
+  // 6. Three Side-by-Side Flat Parallel Exhibition Screens + Spotlights + Floor Reflections
   const screenPivot = new THREE.Group();
   galleryGroup.add(screenPivot);
 
   const screens = [];
   const reflections = [];
-  const screenGeo = createCurvedScreenGeo(3.05, 1.9, 0.08);
+  const screenGeo = createCurvedScreenGeo(3.05, 1.9, 0.0);
   const screenPositions = [
-    { x: -3.3, z: -2.55, ry: 0.14 },
-    { x: 0.0, z: -2.9, ry: 0.0 },
-    { x: 3.3, z: -2.55, ry: -0.14 }
+    { x: -3.35, z: -2.85, ry: 0.0 },
+    { x: 0.0, z: -2.85, ry: 0.0 },
+    { x: 3.35, z: -2.85, ry: 0.0 }
   ];
 
   screenPositions.forEach((cfg) => {
     // Soft feathered downward spotlight wash behind each screen
-    const spotWash = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 4.4), spotMat);
-    spotWash.position.set(cfg.x, 0.72, cfg.z - 0.18);
+    const spotWash = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 4.6), spotMat);
+    spotWash.position.set(cfg.x, 0.78, cfg.z - 0.22);
     spotWash.rotation.y = cfg.ry;
     screenPivot.add(spotWash);
 
@@ -362,11 +367,11 @@ export function createHelixGroup() {
     screens.push(sMesh);
 
     // Real perspective reflection lying FLAT on the glossy gallery floor!
-    const reflGeo = new THREE.PlaneGeometry(2.9, 2.1);
+    const reflGeo = new THREE.PlaneGeometry(2.95, 2.2);
     const rMat = new THREE.MeshBasicMaterial({
-      color: 0xc4a8ee,
+      color: 0xb6e8cc,
       transparent: true,
-      opacity: 0.2,
+      opacity: 0.26,
       depthWrite: false
     });
     const rMesh = new THREE.Mesh(reflGeo, rMat);
@@ -479,13 +484,13 @@ export function createHelixGroup() {
     }
 
     if (galleryGroup.visible) {
-      // Keep screens locked to walls/spotlights/reflections; walk the whole gallery space forward 2.65 units
+      // Keep screens parallel to viewport (rotY = 0 when zoomed) and glide cleanly to left/center/right screen
       screenPivot.position.set(0, 0, 0);
       const isOverview = focusedScreen === 3;
-      const targetX = isOverview ? -mouse.x * 0.34 : (1 - focusedScreen) * 3.15 - mouse.x * 0.12;
-      const targetY = isOverview ? mouse.y * 0.14 : -0.14 + mouse.y * 0.07;
+      const targetX = isOverview ? -mouse.x * 0.34 : (1 - focusedScreen) * 3.35 - mouse.x * 0.1;
+      const targetY = isOverview ? mouse.y * 0.14 : -0.14 + mouse.y * 0.06;
       const targetZ = isOverview ? 0.0 : 2.65;
-      const targetRotY = isOverview ? mouse.x * 0.04 : (focusedScreen - 1) * -0.12;
+      const targetRotY = isOverview ? mouse.x * 0.04 : 0.0;
 
       galleryGroup.position.x += (targetX - galleryGroup.position.x) * 0.085;
       galleryGroup.position.y += (targetY - galleryGroup.position.y) * 0.085;

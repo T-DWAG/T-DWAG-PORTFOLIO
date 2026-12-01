@@ -471,6 +471,7 @@ export function createHelixGroup() {
   let smoothIndex = 0;
   let smoothVelocity = 0;
   let dollyKick = 0;
+  let smoothAvoid = 0;
   let focusedScreen = 3; // 0: left zoom, 1: center zoom, 2: right zoom, 3: wide museum overview
 
   function loadProjectIntoGallery(projectIdx, onThumbsReady) {
@@ -513,22 +514,23 @@ export function createHelixGroup() {
     focusedScreen = idx; // 0..2 zoom into left/center/right screen; 3 = wide museum overview
   }
 
-  function update(time, mouse, targetPortalIndex) {
+  function update(time, mouse, targetPortalIndex, mossOpen = false) {
     const prevIndex = smoothIndex;
     smoothIndex += (targetPortalIndex - smoothIndex) * 0.095;
     const rawVel = (smoothIndex - prevIndex) * 14.0;
     smoothVelocity += (THREE.MathUtils.clamp(rawVel, -1.4, 1.4) - smoothVelocity) * 0.18;
+    smoothAvoid += ((mossOpen ? 1.0 : 0.0) - smoothAvoid) * 0.09;
 
     // #3 Scroll Dolly Kick: pull back slightly during scroll momentum to reveal the full 3D spiral
-    const targetDolly = -Math.min(0.95, Math.abs(targetPortalIndex - smoothIndex) * 0.92);
+    const targetDolly = -Math.min(0.95, Math.abs(targetPortalIndex - smoothIndex) * 0.92) - smoothAvoid * 0.55;
     dollyKick += (targetDolly - dollyKick) * 0.1;
 
     if (helixGroup.visible) {
       helixGroup.position.z = dollyKick;
       wallTex.offset.y = (time * 0.015 + smoothIndex * 0.12) % 1;
 
-      // True 3D Cylindrical Helix Axis with physical Z/Y clearance so cards never intersect
-      const axisX = 0.38;
+      // Shift helix center left when MOSS drawer is open so cards never sit behind MOSS
+      const axisX = 0.38 - smoothAvoid * 1.15;
       const axisZ = -3.65;
       const radius = 4.35;
       const turnAngle = 0.78;
@@ -570,12 +572,14 @@ export function createHelixGroup() {
     }
 
     if (galleryGroup.visible) {
-      // Keep screens parallel to viewport (rotY = 0 when zoomed) and glide cleanly to left/center/right screen
+      // Keep screens parallel to viewport; smoothly shift left & pull back slightly when MOSS drawer is open!
       screenPivot.position.set(0, 0, 0);
       const isOverview = focusedScreen === 3;
-      const targetX = isOverview ? -mouse.x * 0.34 : (1 - focusedScreen) * 3.35 - mouse.x * 0.1;
+      const avoidShiftX = isOverview ? -1.45 * smoothAvoid : -1.05 * smoothAvoid;
+      const avoidPullZ = isOverview ? -0.95 * smoothAvoid : -0.65 * smoothAvoid;
+      const targetX = (isOverview ? -mouse.x * 0.34 : (1 - focusedScreen) * 3.35 - mouse.x * 0.1) + avoidShiftX;
       const targetY = isOverview ? mouse.y * 0.14 : -0.14 + mouse.y * 0.06;
-      const targetZ = isOverview ? 0.0 : 2.65;
+      const targetZ = (isOverview ? 0.0 : 2.65) + avoidPullZ;
       const targetRotY = isOverview ? mouse.x * 0.04 : 0.0;
 
       galleryGroup.position.x += (targetX - galleryGroup.position.x) * 0.085;

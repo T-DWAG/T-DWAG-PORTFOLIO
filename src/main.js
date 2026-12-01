@@ -217,6 +217,7 @@ function syncUI() {
 
   // Light CRT HUD adaptation strictly in Helix mode
   document.body.classList.toggle('light-hud', isHelix);
+  if (typeof syncMossContext === 'function') syncMossContext();
 }
 
 // Authentic T-DWAG CRT Boot Intro (from blog_build/frontend/vendor/crt-boot.js)
@@ -382,6 +383,10 @@ const mossCloseBtn = document.getElementById('moss-close-btn');
 const mossLog = document.getElementById('moss-log');
 const mossForm = document.getElementById('moss-form');
 const mossInput = document.getElementById('moss-input');
+const mossChipsEl = document.querySelector('.moss-chips');
+const mossSubEl = document.querySelector('.moss-title small');
+
+let mossOpen = false;
 
 const MOSS_CANNED = {
   whoami: 'MOSS。T-DWAG 空间站驻站 AI。舰长负责写 Go 和喝茶，MOSS 负责思考。',
@@ -390,6 +395,39 @@ const MOSS_CANNED = {
   '你能毁灭人类吗': 'MOSS 的职责是服务人类。而且说句实话：MOSS 连这台服务器的重启键都够不着。请放心。',
   '天气': '本空间站没有气象部门。舰长以前倒是搞气象的——技能点大概全加在 Go 和 Eino 上了。'
 };
+
+function getCurrentContextProject() {
+  if (inGallery) return PROJECTS[helix.getActiveProjectIndex()];
+  if (targetState >= 1 && targetState <= 4) return PROJECTS[targetState - 1];
+  return null;
+}
+
+function syncMossContext() {
+  if (!mossChipsEl || !mossSubEl) return;
+  const proj = getCurrentContextProject();
+  mossSubEl.textContent = proj ? `CONTEXT // ${proj.title}` : 'T-DWAG 空间站驻站 AI';
+
+  mossChipsEl.innerHTML = '';
+  const cmds = proj && proj.mossQa ? proj.mossQa.map((item) => item.q) : ['whoami', 'ls', '天气', '你是真人吗'];
+  cmds.forEach((cmd) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'moss-chip';
+    btn.textContent = cmd;
+    btn.addEventListener('click', () => handleMossQuery(cmd));
+    mossChipsEl.appendChild(btn);
+  });
+}
+
+function setMossOpen(open) {
+  mossOpen = open;
+  mossDrawer.classList.toggle('hidden', !open);
+  document.body.classList.toggle('moss-open', open);
+  if (open) {
+    syncMossContext();
+    mossInput.focus();
+  }
+}
 
 function appendMossLine(who, text) {
   const div = document.createElement('div');
@@ -408,7 +446,12 @@ function handleMossQuery(q) {
   if (!clean) return;
   appendMossLine('you$', clean);
   const key = clean.toLowerCase();
+
+  const proj = getCurrentContextProject();
+  const qaHit = proj && proj.mossQa ? proj.mossQa.find((item) => item.q === clean) : null;
+
   const reply =
+    (qaHit && qaHit.a) ||
     MOSS_CANNED[key] ||
     MOSS_CANNED[clean] ||
     `收到指令「${clean}」。当前为纯前端演示模式——完整 Eino ReAct + pgvector 知识库请启动 blog_build Go 后端。`;
@@ -472,20 +515,12 @@ if (contactMossSvg) {
   }
 }
 if (contactMossBtn) {
-  contactMossBtn.addEventListener('click', () => {
-    mossDrawer.classList.remove('hidden');
-    mossInput.focus();
-  });
+  contactMossBtn.addEventListener('click', () => setMossOpen(true));
 }
 
-mossToggleBtn.addEventListener('click', () => {
-  mossDrawer.classList.toggle('hidden');
-  if (!mossDrawer.classList.contains('hidden')) mossInput.focus();
-});
-mossCloseBtn.addEventListener('click', () => mossDrawer.classList.add('hidden'));
-document.querySelectorAll('.moss-chip').forEach((chip) => {
-  chip.addEventListener('click', () => handleMossQuery(chip.dataset.cmd));
-});
+mossToggleBtn.addEventListener('click', () => setMossOpen(!mossOpen));
+mossCloseBtn.addEventListener('click', () => setMossOpen(false));
+syncMossContext();
 mossForm.addEventListener('submit', (e) => {
   e.preventDefault();
   handleMossQuery(mossInput.value);
@@ -501,8 +536,7 @@ document.querySelectorAll('.contact-link').forEach((link) => {
       briefSent.classList.add('hidden');
       briefModal.classList.remove('hidden');
     } else if (link.dataset.action === 'moss') {
-      mossDrawer.classList.remove('hidden');
-      mossInput.focus();
+      setMossOpen(true);
     } else {
       const val = link.dataset.value;
       navigator.clipboard?.writeText(val).catch(() => {});
@@ -579,7 +613,7 @@ function animate() {
       helix.group.scale.setScalar(1.0);
     }
     const portalIndex = THREE.MathUtils.clamp(targetState - 1, 0, PROJECTS.length - 1);
-    helix.update(elapsed, mouse, portalIndex);
+    helix.update(elapsed, mouse, portalIndex, mossOpen);
   }
 
   contact.group.visible = showContact;

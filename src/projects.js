@@ -15,6 +15,16 @@ export const PROJECTS = [
     heroImg: '/tdwag/eino-pain.png',
     repoUrl: 'https://github.com/T-DWAG/agent-observability',
     roleLines: ['GO', 'EINO', 'OTEL'],
+    mossQa: [
+      {
+        q: 'Callback 怎么做到无侵入?',
+        a: '通过实现 Eino 原生 callbacks.Handler 接口在编排层挂载 OnStart/OnEnd/OnError 钩子，业务节点代码零改动即可采集完整调用链、Token 消耗和工具耗时。'
+      },
+      {
+        q: 'PII 脱敏和自适应采样怎么做的?',
+        a: '在 Span 落库和导出 OTel 前经过正则+字段白名单脱敏中间件；正常低延迟请求按比例采样，遇到错误、高延迟或高 Token 异常时自动 100% 全量保留。'
+      }
+    ],
     info: 'OBSERVABILITY KIT FOR AGENT APPS: NON-INVASIVE CALLBACK HOOKS CAPTURE CALL CHAINS, TOKEN COST, REDACTION, ADAPTIVE SAMPLING AND LLM-AS-JUDGE SCORING.',
     screens: [
       {
@@ -66,6 +76,16 @@ export const PROJECTS = [
     heroImg: '/tdwag/blog-projects.png',
     repoUrl: 'https://github.com/T-DWAG/zeroProject',
     roleLines: ['GO', 'GO-ZERO', 'REDIS'],
+    mossQa: [
+      {
+        q: 'Singleflight 怎么防缓存击穿?',
+        a: '热点短链过期瞬间，singleflight.Group 将成百上千个并发回源请求合并为 1 次 DB 查询，其余请求共享同一份结果，避免打死底层 MySQL。'
+      },
+      {
+        q: 'Bloom Filter 误判怎么兜底?',
+        a: '布隆过滤器只拦截“绝对不存在”的恶意随机 Key；极低概率的假阳性放行后，由空值短 TTL 缓存 + singleflight 兜底，不会击穿数据库。'
+      }
+    ],
     info: 'HIGH-CONCURRENCY SHORT-LINK SERVICE: SINGLEFLIGHT MERGES REDIRECT STORMS, BLOOM FILTER BLOCKS DB PENETRATION, SEQUENCE + BASE62 MINTS CODES.',
     screens: [
       {
@@ -117,6 +137,16 @@ export const PROJECTS = [
     heroImg: '/tdwag/eino-flow.svg',
     repoUrl: 'https://github.com/T-DWAG/remote_v1',
     roleLines: ['PYTHON', 'YOLO', 'GIS'],
+    mossQa: [
+      {
+        q: '大图滑动窗口怎么避免边缘割裂?',
+        a: '对超大遥感 TIFF 按固定步长 + 20% 重叠区滑窗切片推理，合并时用 GeoPandas 按 IoU 和边界置信度做空间融合，消除瓦片接缝处的断裂地块。'
+      },
+      {
+        q: '栅格掩膜怎么转成矢量图层?',
+        a: '通过 rasterio 读取原图仿射变换矩阵（Affine Transform），把像素坐标的多边形直接映射到真实地理坐标系并导出 Shapefile / GeoJSON。'
+      }
+    ],
     info: 'LARGE REMOTE-SENSING TIFF PARCEL SEGMENTATION PIPELINE: SLIDING WINDOW TILING, YOLO INSTANCE SEGMENTATION, RASTERIO & GEOPANDAS VECTOR MERGE.',
     screens: [
       {
@@ -168,6 +198,16 @@ export const PROJECTS = [
     heroImg: '/tdwag/chat-moss.png',
     repoUrl: 'https://github.com/T-DWAG',
     roleLines: ['GO + GIN', 'PGVECTOR', 'EINO REACT'],
+    mossQa: [
+      {
+        q: 'MOSS 的 3 只只读工具怎么防幻觉?',
+        a: '内嵌 search_articles、get_article 和 list_projects 三个 Go 函数，只查已发布内容；knowledge.md 与系统提示词强制要求“材料没有就诚实说不知道，回答必须附来源”。'
+      },
+      {
+        q: '月度预算 429 是怎么原子计数的?',
+        a: '基于 PostgreSQL 事务 + 行级锁更新 settings.ai_usage，跨月自动重置；额度用尽直接返回 429 并进入休眠态，绝不触发多余的 LLM 调用。'
+      }
+    ],
     info: 'PHOSPHOR TERMINAL PERSONAL BLOG & RESIDENT AI AVATAR MOSS: GO BACKEND, POSTGRESQL + PGVECTOR, SSE STREAMING, MONTHLY QUOTA GUARD.',
     screens: [
       {

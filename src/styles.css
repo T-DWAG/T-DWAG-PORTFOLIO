@@ -403,6 +403,13 @@ body.light-hud .chrome-btn:hover {
   gap: 28px;
   align-items: start;
   pointer-events: none;
+  transition: left 0.32s ease, right 0.32s ease, gap 0.32s ease;
+}
+
+body.moss-open .gallery-bottom-bar {
+  left: 36px;
+  right: 404px;
+  gap: 18px;
 }
 
 #gallery-overlay.active .gallery-bottom-bar {

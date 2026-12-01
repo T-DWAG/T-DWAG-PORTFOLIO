@@ -471,7 +471,7 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.getElapsedTime();
 
-  smoothState += (targetState - smoothState) * 0.1;
+  smoothState += (targetState - smoothState) * 0.075;
 
   if (glitchTimer > 0) {
     glitchTimer = Math.max(0, glitchTimer - dt * 2.1);
@@ -479,25 +479,25 @@ function animate() {
 
   const isLightHelix = targetState >= 1 && targetState <= 4 && !inGallery;
   const targetBgColor = isLightHelix ? lightBg : darkBg;
-  scene.background.lerp(targetBgColor, 0.12);
+  scene.background.lerp(targetBgColor, 0.09);
 
   crtPass.uniforms.uTime.value = elapsed;
   crtPass.uniforms.uGlitch.value = glitchTimer;
-  crtPass.uniforms.uLightMode.value += ((isLightHelix ? 1.0 : 0.0) - crtPass.uniforms.uLightMode.value) * 0.12;
+  crtPass.uniforms.uLightMode.value += ((isLightHelix ? 1.0 : 0.0) - crtPass.uniforms.uLightMode.value) * 0.09;
 
-  // Stage Visibility & Smooth Morph Transitions
-  const showHero = smoothState < 0.85 && !inGallery;
-  const showHelix = (smoothState >= 0.25 && smoothState <= 4.75) || inGallery;
+  // Stage Visibility & Smooth Particle Dispersion Transition
+  const showHero = smoothState < 0.96 && !inGallery;
+  const showHelix = (smoothState >= 0.18 && smoothState <= 4.75) || inGallery;
   const showContact = smoothState > 4.25 && !inGallery;
 
   hero.group.visible = showHero;
   if (showHero) {
-    // Hero shrinks & tilts cleanly into the first tile position as you scroll into Helix!
+    // Disperse all voxel particles outward as Hero transitions into Helix (and reassemble on return!)
     const t = THREE.MathUtils.clamp(smoothState, 0, 1);
-    hero.group.position.set(-t * 2.2, t * 2.8, -t * 3.0);
-    hero.group.rotation.z = -t * 0.25;
-    hero.group.scale.setScalar(1.0 - t * 0.32);
-    hero.update(elapsed, mouse, dt);
+    hero.group.position.set(0, 0, 0);
+    hero.group.rotation.z = 0;
+    hero.group.scale.setScalar(1.0);
+    hero.update(elapsed, mouse, dt, t);
   }
 
   helix.group.visible = showHelix;
@@ -505,10 +505,12 @@ function animate() {
     if (!inGallery) {
       const enterT = THREE.MathUtils.clamp(1.0 - smoothState, 0, 1);
       const exitT = THREE.MathUtils.clamp(smoothState - 4.0, 0, 1);
-      helix.group.position.y = -enterT * 5.2 + exitT * 5.2;
-      helix.group.position.z = -(enterT + exitT) * 2.5;
+      helix.group.position.y = -enterT * 1.6 + exitT * 5.2;
+      helix.group.position.z = -enterT * 2.8 - exitT * 2.5;
+      helix.group.scale.setScalar(1.0 - enterT * 0.18);
     } else {
       helix.group.position.set(0, 0, 0);
+      helix.group.scale.setScalar(1.0);
     }
     const portalIndex = THREE.MathUtils.clamp(targetState - 1, 0, PROJECTS.length - 1);
     helix.update(elapsed, mouse, portalIndex);

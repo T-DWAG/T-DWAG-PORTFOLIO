@@ -10,7 +10,8 @@ export function createHeroGroup() {
     depthWrite: false,
     uniforms: {
       uTime: { value: 0 },
-      uMouse: { value: new THREE.Vector2(0, 0) }
+      uMouse: { value: new THREE.Vector2(0, 0) },
+      uFade: { value: 1.0 }
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -22,6 +23,7 @@ export function createHeroGroup() {
     fragmentShader: /* glsl */ `
       uniform float uTime;
       uniform vec2 uMouse;
+      uniform float uFade;
       varying vec2 vUv;
 
       void main() {
@@ -54,7 +56,7 @@ export function createHeroGroup() {
         float sweep = exp(-pow((vUv.y - fract(uTime * 0.08)) * 18.0, 2.0));
         col += vec3(0.22, 1.0, 0.45) * line * sweep * 0.35;
 
-        float alpha = clamp(max(line * 0.85, subLine * 0.9 + echoMask * 0.12) * radialFade, 0.0, 1.0);
+        float alpha = clamp(max(line * 0.85, subLine * 0.9 + echoMask * 0.12) * radialFade, 0.0, 1.0) * uFade;
         gl_FragColor = vec4(col, alpha);
       }
     `
@@ -201,9 +203,10 @@ export function createHeroGroup() {
   let prevMouseX = 0;
   let prevMouseY = 0;
 
-  function update(time, mouse, dt = 0.016) {
+  function update(time, mouse, dt = 0.016, transitionOut = 0.0) {
     gridMat.uniforms.uTime.value = time;
     gridMat.uniforms.uMouse.value.copy(mouse);
+    gridMat.uniforms.uFade.value = 1.0 - THREE.MathUtils.smoothstep(transitionOut, 0.0, 0.72);
 
     const targetRotY = mouse.x * 0.52;
     const targetRotX = -mouse.y * 0.2;
@@ -217,7 +220,7 @@ export function createHeroGroup() {
 
     const worldMX = mouse.x * 3.0;
     const worldMY = mouse.y * 2.35;
-    if (speed > 0.002) {
+    if (speed > 0.002 && transitionOut < 0.2) {
       trail.unshift({ x: worldMX, y: worldMY, power: Math.min(0.95, 0.25 + speed * 5.5) });
       if (trail.length > MAX_TRAIL) trail.pop();
     }
@@ -229,6 +232,9 @@ export function createHeroGroup() {
     if (shockwave > 0) {
       shockwave = Math.max(0, shockwave - dt * 2.6);
     }
+
+    // Smoothly eased full-portrait particle dispersion curve (0 -> 1)
+    const scatter = transitionOut * transitionOut * (3.0 - 2.0 * transitionOut);
 
     if (instanced && voxels.length > 0) {
       const springK = 18.0 * dt;
@@ -270,14 +276,24 @@ export function createHeroGroup() {
 
         v.energy = Math.max(v.energy * 0.88, impulse);
 
-        dummy.position.set(v.bx + v.ox, v.by + v.oy, v.bz + v.oz);
-        const s = 1.0 + v.energy * 0.14;
-        dummy.scale.set(s, s, 1.0);
+        // Radial + spiral particle scatter during Hero <-> Helix transition
+        const radX = v.bx * 1.45 + v.rx * 2.6;
+        const radY = v.by * 1.25 + v.ry * 2.2;
+        const radZ = (0.8 + Math.abs(v.rx) * 2.4 + Math.abs(v.ry) * 1.6);
+
+        dummy.position.set(
+          v.bx + v.ox + radX * scatter,
+          v.by + v.oy + radY * scatter,
+          v.bz + v.oz + radZ * scatter
+        );
+        const s = Math.max(0.01, (1.0 + v.energy * 0.14) * (1.0 - scatter * 0.92));
+        dummy.scale.set(s, s, s);
         dummy.updateMatrix();
         instanced.setMatrixAt(i, dummy.matrix);
 
-        if (v.energy > 0.06) {
-          tempColor.copy(v.baseColor).lerp(v.glitchCol, Math.min(0.92, v.energy * 1.15));
+        const glowMix = Math.max(v.energy, scatter * 0.85);
+        if (glowMix > 0.06) {
+          tempColor.copy(v.baseColor).lerp(v.glitchCol, Math.min(0.95, glowMix * 1.15));
           instanced.setColorAt(i, tempColor);
         } else {
           instanced.setColorAt(i, v.baseColor);

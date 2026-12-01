@@ -29,34 +29,27 @@ export function createHeroGroup() {
       void main() {
         vec2 p = vUv * 2.0 - 1.0;
         float r2 = dot(p, p);
-        vec2 curved = p * (1.0 + r2 * 0.25) + uMouse * 0.035;
+        vec2 curved = p * (1.0 + r2 * 0.24) + uMouse * 0.035;
 
-        // Bold sweeping CRT phosphor-green latitude & meridian grid lines
+        // Full-bleed curved CRT latitude & meridian grid (edges retain 25% brightness, zero dead black!)
         vec2 gridUv = curved * vec2(8.5, 5.2);
         vec2 f = abs(fract(gridUv - 0.5) - 0.5) / max(fwidth(gridUv), vec2(0.001));
         float line = 1.0 - min(min(f.x, f.y), 1.0);
 
-        // Stepped digital silhouette halo echoing head & shoulders on the CRT grid
-        vec2 q = floor((curved - vec2(uMouse.x * 0.06, 0.0)) * vec2(36.0, 28.0)) / vec2(36.0, 28.0);
-        float headEcho = length((q - vec2(0.0, 0.22)) * vec2(1.42, 1.04));
-        float neckEcho = max(abs(q.x) * 3.5, abs(q.y + 0.34) * 2.2);
-        float shoulderEcho = length((q - vec2(0.0, -0.92)) * vec2(0.92, 1.85));
-        float sil = min(min(headEcho, neckEcho), shoulderEcho);
-        float echoMask = smoothstep(0.76, 0.54, sil) * smoothstep(0.32, 0.48, sil);
+        float radial = length(p);
+        float edgeKeep = mix(0.26, 1.0, smoothstep(1.55, 0.15, radial));
 
-        vec2 subUv = curved * vec2(44.0, 32.0);
-        vec2 sf = abs(fract(subUv - 0.5) - 0.5) / max(fwidth(subUv), vec2(0.001));
-        float subLine = (1.0 - min(min(sf.x, sf.y), 1.0)) * echoMask;
+        // Energized phosphor glass tube ambient glow (eliminates harsh #000 voids)
+        float centerAura = exp(-radial * radial * 1.45);
+        vec3 phosphorTube = vec3(0.014, 0.064, 0.035) * mix(0.38, 1.0, centerAura);
+        vec3 gridCol = vec3(0.10, 0.56, 0.28) * line * 0.72 * edgeKeep;
 
-        float radialFade = smoothstep(1.65, 0.2, length(p));
-        vec3 col = vec3(0.08, 0.58, 0.26) * line * 0.85 * radialFade;
-        col += vec3(0.22, 1.0, 0.45) * subLine * 0.78;
-        col += vec3(0.15, 0.85, 0.42) * echoMask * 0.08;
-
+        // Subtle animated scan sweep across the curved CRT glass
         float sweep = exp(-pow((vUv.y - fract(uTime * 0.08)) * 18.0, 2.0));
-        col += vec3(0.22, 1.0, 0.45) * line * sweep * 0.35;
+        vec3 sweepCol = vec3(0.22, 0.95, 0.45) * line * sweep * 0.28 * edgeKeep;
 
-        float alpha = clamp(max(line * 0.85, subLine * 0.9 + echoMask * 0.12) * radialFade, 0.0, 1.0) * uFade;
+        vec3 col = phosphorTube + gridCol + sweepCol;
+        float alpha = clamp((0.68 * mix(0.42, 1.0, centerAura) + line * 0.65 * edgeKeep), 0.0, 1.0) * uFade;
         gl_FragColor = vec4(col, alpha);
       }
     `

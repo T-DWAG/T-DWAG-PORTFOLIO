@@ -525,26 +525,71 @@ body.light-hud .chrome-btn:hover {
 .ch-br { bottom: 0; right: 0; }
 
 .contact-moss-btn {
+  position: relative;
+  width: 84px;
+  height: 84px;
   background: transparent;
   border: none;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s ease, filter 0.2s ease;
+  transition: transform 0.2s ease;
 }
 
-.contact-moss-btn svg {
+.moss-hud-rings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: transform 0.25s ease;
+}
+
+.moss-ring-outer {
+  transform-origin: 44px 44px;
+  animation: mossSpinCW 14s linear infinite;
+}
+
+.moss-ring-inner {
+  transform-origin: 44px 44px;
+  animation: mossSpinCCW 8s linear infinite;
+}
+
+.moss-pixel-eye {
+  position: relative;
+  z-index: 1;
   shape-rendering: crispEdges;
-  filter: drop-shadow(0 0 12px rgba(56, 255, 116, 0.55));
+  filter:
+    drop-shadow(-1.5px 0 rgba(34, 211, 238, 0.75))
+    drop-shadow(1.5px 0 rgba(255, 42, 133, 0.65))
+    drop-shadow(0 0 12px rgba(56, 255, 116, 0.6));
+  transition: transform 0.09s ease-out;
 }
 
-.contact-moss-btn:hover {
-  transform: scale(1.08);
+.contact-moss-btn:hover .moss-hud-rings {
+  transform: scale(0.9);
 }
 
-.contact-moss-btn:hover svg {
-  filter: drop-shadow(0 0 18px rgba(56, 255, 116, 0.9));
+.contact-moss-btn:hover .moss-ring-outer {
+  animation-duration: 4s;
+}
+
+.contact-moss-btn:hover .moss-ring-inner {
+  animation-duration: 2.5s;
+}
+
+.contact-moss-btn:hover .moss-pixel-eye {
+  filter:
+    drop-shadow(-2px 0 rgba(34, 211, 238, 0.95))
+    drop-shadow(2px 0 rgba(255, 42, 133, 0.85))
+    drop-shadow(0 0 18px rgba(56, 255, 116, 0.95));
+}
+
+@keyframes mossSpinCW {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes mossSpinCCW {
+  to { transform: rotate(-360deg); }
 }
 
 .contact-heading {

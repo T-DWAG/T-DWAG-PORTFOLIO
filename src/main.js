@@ -417,19 +417,34 @@ function handleMossQuery(q) {
 
 const contactMossBtn = document.getElementById('contact-moss-btn');
 const contactMossSvg = document.getElementById('contact-moss-svg');
+let mossPupilGroup = null;
 if (contactMossSvg) {
   const ns = 'http://www.w3.org/2000/svg';
+  const ringGroup = document.createElementNS(ns, 'g');
+  mossPupilGroup = document.createElementNS(ns, 'g');
+  contactMossSvg.appendChild(ringGroup);
+  contactMossSvg.appendChild(mossPupilGroup);
+
   for (let y = 0; y < 11; y++) {
     for (let x = 0; x < 11; x++) {
       const d = Math.hypot(x - 5, y - 5);
-      if (d <= 1.6 || (d >= 2.7 && d <= 4.7)) {
+      if (d <= 1.6) {
         const rect = document.createElementNS(ns, 'rect');
         rect.setAttribute('x', String(x));
         rect.setAttribute('y', String(y));
         rect.setAttribute('width', '0.94');
         rect.setAttribute('height', '0.94');
-        rect.setAttribute('fill', d <= 1.6 ? '#38ff74' : '#ffffff');
-        contactMossSvg.appendChild(rect);
+        // Bright phosphor core at center pixel (5, 5)
+        rect.setAttribute('fill', x === 5 && y === 5 ? '#eafff2' : '#38ff74');
+        mossPupilGroup.appendChild(rect);
+      } else if (d >= 2.7 && d <= 4.7) {
+        const rect = document.createElementNS(ns, 'rect');
+        rect.setAttribute('x', String(x));
+        rect.setAttribute('y', String(y));
+        rect.setAttribute('width', '0.94');
+        rect.setAttribute('height', '0.94');
+        rect.setAttribute('fill', '#ffffff');
+        ringGroup.appendChild(rect);
       }
     }
   }
@@ -550,6 +565,17 @@ function animate() {
     const enterC = THREE.MathUtils.clamp(5.0 - smoothState, 0, 1);
     contact.group.position.z = -enterC * 3.8;
     contact.update(elapsed, mouse);
+
+    // Animate cyberpunk MOSS Eye: gaze tracking + periodic digital blink
+    if (mossPupilGroup && contactMossSvg) {
+      const gx = THREE.MathUtils.clamp(mouse.x * 0.85, -0.85, 0.85);
+      const gy = THREE.MathUtils.clamp(-mouse.y * 0.85, -0.85, 0.85);
+      mossPupilGroup.setAttribute('transform', `translate(${gx.toFixed(2)}, ${gy.toFixed(2)})`);
+
+      const blinkCycle = elapsed % 4.6;
+      const isBlinking = blinkCycle > 4.46;
+      contactMossSvg.style.transform = isBlinking ? 'scaleY(0.08) scaleX(1.12)' : 'scaleY(1) scaleX(1)';
+    }
   }
 
   composer.render();

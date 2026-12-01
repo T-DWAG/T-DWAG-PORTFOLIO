@@ -216,22 +216,13 @@ export function createHelixGroup() {
   }
 
   // ==============================================================
-  // 2B. DARK VAULTED-CEILING ARCHITECTURAL GALLERY (Step 29 Shot 5)
+  // 2B. MINIMALIST DARK GALLERY VOID + SUSPENDED TRACK RIG (OPTION B)
   // ==============================================================
   const galleryGroup = new THREE.Group();
   galleryGroup.visible = false;
   group.add(galleryGroup);
 
-  // 1. Self-lit Architectural Barrel-Vaulted Concrete Ceiling Arch
-  const archGeo = new THREE.CylinderGeometry(5.6, 5.6, 16, 48, 12, true, 0, Math.PI);
-  const archMat = createVaultedHallShaderMaterial();
-  const archMesh = new THREE.Mesh(archGeo, archMat);
-  archMesh.rotation.z = Math.PI / 2;
-  archMesh.rotation.y = Math.PI / 2;
-  archMesh.position.set(0, -1.75, -1.5);
-  galleryGroup.add(archMesh);
-
-  // 2. Dark Back Gallery Wall with soft vertical plum gradient
+  // 1. Textured Dark Architectural Back Wall (positioned at z = -3.05 so screens mount cleanly onto it!)
   const backWallMat = new THREE.ShaderMaterial({
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -243,21 +234,25 @@ export function createHelixGroup() {
     fragmentShader: /* glsl */ `
       varying vec2 vUv;
       void main() {
-        // Parabolic wall-washer light pools behind each of the 3 screens
-        float pool1 = exp(-pow((vUv.x - 0.31) * 7.2, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.1, 2.0));
-        float pool2 = exp(-pow((vUv.x - 0.50) * 7.2, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.1, 2.0));
-        float pool3 = exp(-pow((vUv.x - 0.69) * 7.2, 2.0)) * exp(-pow((vUv.y - 0.56) * 2.1, 2.0));
-        vec3 base = vec3(0.005, 0.015, 0.009);
-        vec3 halo = vec3(0.12, 0.42, 0.24) * (pool1 + pool2 + pool3) * 0.65;
-        gl_FragColor = vec4(base + halo, 1.0);
+        // Subtle architectural panel seams + parabolic wall-washer light pools aligned behind the 3 screens
+        float seam = smoothstep(0.0, 0.012, abs(fract(vUv.x * 12.0) - 0.5));
+        float pool1 = exp(-pow((vUv.x - 0.314) * 7.8, 2.0)) * exp(-pow((vUv.y - 0.58) * 2.2, 2.0));
+        float pool2 = exp(-pow((vUv.x - 0.500) * 7.8, 2.0)) * exp(-pow((vUv.y - 0.58) * 2.2, 2.0));
+        float pool3 = exp(-pow((vUv.x - 0.686) * 7.8, 2.0)) * exp(-pow((vUv.y - 0.58) * 2.2, 2.0));
+        // Top fade into infinite dark void (#03100a)
+        float topVoid = smoothstep(1.0, 0.72, vUv.y);
+        vec3 base = vec3(0.008, 0.022, 0.014) * (0.9 + 0.1 * seam);
+        vec3 halo = vec3(0.11, 0.38, 0.22) * (pool1 + pool2 + pool3) * 0.65;
+        vec3 col = mix(vec3(0.012, 0.062, 0.039), base + halo, topVoid);
+        gl_FragColor = vec4(col, 1.0);
       }
     `
   });
-  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(18, 8.5), backWallMat);
-  backWall.position.set(0, 0.85, -4.4);
+  const backWall = new THREE.Mesh(new THREE.PlaneGeometry(18, 7.6), backWallMat);
+  backWall.position.set(0, 0.65, -3.05);
   galleryGroup.add(backWall);
 
-  // 3. Glossy Reflective Dark Obsidian-Terrazzo Gallery Floor with 3 spotlight pools
+  // 2. Glossy Dark Terrazzo Floor with 3 spotlight pools + natural fade into dark void
   const floorMat = new THREE.ShaderMaterial({
     vertexShader: /* glsl */ `
       varying vec2 vUv;
@@ -269,12 +264,12 @@ export function createHelixGroup() {
     fragmentShader: /* glsl */ `
       varying vec2 vUv;
       void main() {
-        float poolL = exp(-pow((vUv.x - 0.31) * 7.5, 2.0)) * exp(-pow((vUv.y - 0.58) * 5.2, 2.0));
-        float poolC = exp(-pow((vUv.x - 0.50) * 7.5, 2.0)) * exp(-pow((vUv.y - 0.58) * 5.2, 2.0));
-        float poolR = exp(-pow((vUv.x - 0.69) * 7.5, 2.0)) * exp(-pow((vUv.y - 0.58) * 5.2, 2.0));
-        float aisle = exp(-pow((vUv.x - 0.5) * 2.4, 2.0)) * smoothstep(0.02, 0.65, vUv.y);
-        vec3 base = vec3(0.006, 0.018, 0.011);
-        vec3 sheen = vec3(0.11, 0.38, 0.22) * ((poolL + poolC + poolR) * 0.68 + aisle * 0.22);
+        float poolL = exp(-pow((vUv.x - 0.314) * 7.8, 2.0)) * exp(-pow((vUv.y - 0.55) * 5.2, 2.0));
+        float poolC = exp(-pow((vUv.x - 0.500) * 7.8, 2.0)) * exp(-pow((vUv.y - 0.55) * 5.2, 2.0));
+        float poolR = exp(-pow((vUv.x - 0.686) * 7.8, 2.0)) * exp(-pow((vUv.y - 0.55) * 5.2, 2.0));
+        float aisle = exp(-pow((vUv.x - 0.5) * 2.5, 2.0)) * smoothstep(0.02, 0.65, vUv.y);
+        vec3 base = vec3(0.007, 0.02, 0.013);
+        vec3 sheen = vec3(0.10, 0.36, 0.21) * ((poolL + poolC + poolR) * 0.62 + aisle * 0.2);
         gl_FragColor = vec4(base + sheen, 1.0);
       }
     `
@@ -284,94 +279,185 @@ export function createHelixGroup() {
   floor.position.set(0, -1.78, -0.8);
   galleryGroup.add(floor);
 
-  // 4. Two Architectural Museum Benches in Foreground (Left & Right — rim-lit!)
+  // 3. Two Architectural Museum Benches + Grounded Contact AO Shadows
   const benchTopMat = new THREE.MeshStandardMaterial({
-    color: 0x0b301c,
-    emissive: 0x0b361e,
-    emissiveIntensity: 0.75,
-    roughness: 0.24,
-    metalness: 0.48
+    color: 0x12261b,
+    emissive: 0x071a10,
+    emissiveIntensity: 0.45,
+    roughness: 0.32,
+    metalness: 0.38
   });
   const benchLegMat = new THREE.MeshStandardMaterial({
-    color: 0x051a0f,
-    emissive: 0x05180e,
-    emissiveIntensity: 0.5,
-    roughness: 0.4
+    color: 0x07140d,
+    roughness: 0.5
   });
+  const contactShadowMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vec2 p = (vUv - 0.5) * 2.0;
+        float d = length(vec2(p.x * 0.88, p.y * 1.45));
+        float alpha = smoothstep(1.0, 0.15, d) * 0.72;
+        gl_FragColor = vec4(0.005, 0.015, 0.01, alpha);
+      }
+    `
+  });
+
   [-2.55, 2.55].forEach((bx) => {
     const bench = new THREE.Group();
-    const top = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.13, 0.78), benchTopMat);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.12, 0.76), benchTopMat);
     top.position.set(0, 0.46, 0);
     bench.add(top);
 
-    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.46, 0.68), benchLegMat);
+    const legL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.46, 0.64), benchLegMat);
     legL.position.set(-0.92, 0.23, 0);
     bench.add(legL);
 
-    const legR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.46, 0.68), benchLegMat);
+    const legR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.46, 0.64), benchLegMat);
     legR.position.set(0.92, 0.23, 0);
     bench.add(legR);
 
+    // Soft contact AO shadow grounding the bench onto the terrazzo floor
+    const aoShadow = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.35), contactShadowMat);
+    aoShadow.rotation.x = -Math.PI / 2;
+    aoShadow.position.set(0, 0.015, 0);
+    bench.add(aoShadow);
+
     bench.position.set(bx, -1.78, 0.55);
-    bench.rotation.y = bx < 0 ? 0.26 : -0.26;
+    bench.rotation.y = bx < 0 ? 0.24 : -0.24;
     galleryGroup.add(bench);
   });
 
-  // 5. Overhead Track-Light Rails, Soft Feathered Spotlight Washes & Gallery Lights
-  const railMat = new THREE.MeshBasicMaterial({ color: 0x1e1032 });
-  const bulbMat = new THREE.MeshBasicMaterial({ color: 0xf7efff });
+  // 4. Suspended Matte-Black Track-Light Rig + 3 Aligned Cylindrical Spotlight Cans
+  const rigMat = new THREE.MeshStandardMaterial({ color: 0x0b120e, roughness: 0.45, metalness: 0.65 });
+  const lensMat = new THREE.MeshBasicMaterial({ color: 0xeafff2 });
   const spotMat = createSoftSpotlightMaterial();
 
-  [-3.8, 3.8].forEach((rx) => {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 9), railMat);
-    rail.position.set(rx, 2.55, -1.5);
-    galleryGroup.add(rail);
+  const trackBar = new THREE.Mesh(new THREE.BoxGeometry(8.8, 0.055, 0.075), rigMat);
+  trackBar.position.set(0, 2.38, -1.95);
+  galleryGroup.add(trackBar);
 
-    for (let rz = -3.4; rz <= 1.2; rz += 1.45) {
-      const fixture = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), bulbMat);
-      fixture.position.set(rx, 2.48, rz);
-      galleryGroup.add(fixture);
-    }
+  [-3.8, 0, 3.8].forEach((hx) => {
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 2.4, 8), rigMat);
+    rod.position.set(hx, 3.58, -1.95);
+    galleryGroup.add(rod);
   });
 
-  const galleryKeyLight = new THREE.DirectionalLight(0xe9d5ff, 2.2);
-  galleryKeyLight.position.set(0, 5, 2);
+  [-3.35, 0, 3.35].forEach((sx) => {
+    const canGroup = new THREE.Group();
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.14, 8), rigMat);
+    stem.position.set(0, 0.07, 0);
+    canGroup.add(stem);
+
+    const can = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.24, 16), rigMat);
+    can.rotation.x = 0.48; // Aimed cleanly down at the wall-mounted screen!
+    can.position.set(0, -0.02, -0.04);
+    canGroup.add(can);
+
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.078, 16), lensMat);
+    lens.rotation.x = Math.PI / 2 + 0.48;
+    lens.position.set(0, -0.12, -0.10);
+    canGroup.add(lens);
+
+    canGroup.position.set(sx, 2.34, -1.95);
+    galleryGroup.add(canGroup);
+  });
+
+  const galleryKeyLight = new THREE.DirectionalLight(0xd6f5e1, 2.0);
+  galleryKeyLight.position.set(0, 4.5, 2.5);
   galleryGroup.add(galleryKeyLight);
 
-  // 6. Three Side-by-Side Flat Parallel Exhibition Screens + Spotlights + Floor Reflections
+  // 5. Three Wall-Mounted Physical Museum Lightboxes + Glass Sheen + Floor Reflections
   const screenPivot = new THREE.Group();
   galleryGroup.add(screenPivot);
 
   const screens = [];
   const reflections = [];
+  const chassisMat = new THREE.MeshStandardMaterial({
+    color: 0x0a140f,
+    roughness: 0.35,
+    metalness: 0.6
+  });
+  const wallShadowMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vec2 d = abs(vUv - 0.5) * 2.0;
+        float edge = smoothstep(1.0, 0.78, max(d.x, d.y));
+        gl_FragColor = vec4(0.002, 0.008, 0.005, edge * 0.72);
+      }
+    `
+  });
+  const glassGlareMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+    `,
+    fragmentShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        float diag = smoothstep(0.55, 0.0, abs((vUv.x * 0.7 + vUv.y * 0.9) - 0.92));
+        gl_FragColor = vec4(0.75, 0.96, 0.85, diag * 0.045);
+      }
+    `
+  });
+
   const screenGeo = createCurvedScreenGeo(3.05, 1.9, 0.0);
   const screenPositions = [
-    { x: -3.35, z: -2.85, ry: 0.0 },
-    { x: 0.0, z: -2.85, ry: 0.0 },
-    { x: 3.35, z: -2.85, ry: 0.0 }
+    { x: -3.35, z: -2.88, ry: 0.0 },
+    { x: 0.0, z: -2.88, ry: 0.0 },
+    { x: 3.35, z: -2.88, ry: 0.0 }
   ];
 
   screenPositions.forEach((cfg) => {
-    // Soft feathered downward spotlight wash behind each screen
+    // Wall-mount drop shadow on concrete backWall (z = -3.03)
+    const dropShadow = new THREE.Mesh(new THREE.PlaneGeometry(3.55, 2.38), wallShadowMat);
+    dropShadow.position.set(cfg.x, 0.28, -3.03);
+    screenPivot.add(dropShadow);
+
+    // Soft feathered downward spotlight wash aligned from the track can onto the wall
     const spotWash = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 4.6), spotMat);
-    spotWash.position.set(cfg.x, 0.78, cfg.z - 0.22);
-    spotWash.rotation.y = cfg.ry;
+    spotWash.position.set(cfg.x, 0.72, -3.01);
     screenPivot.add(spotWash);
 
-    // Main bright gallery screen
+    // Physical anodized obsidian-metal lightbox chassis (real 3D thickness!)
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.16, 2.01, 0.14), chassisMat);
+    chassis.position.set(cfg.x, 0.34, cfg.z - 0.08);
+    screenPivot.add(chassis);
+
+    // Main luminous gallery display face
     const sMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const sMesh = new THREE.Mesh(screenGeo, sMat);
     sMesh.position.set(cfg.x, 0.34, cfg.z);
-    sMesh.rotation.y = cfg.ry;
     screenPivot.add(sMesh);
     screens.push(sMesh);
 
-    // Real perspective reflection lying FLAT on the glossy gallery floor!
+    // Subtle museum glass diagonal glare overlay
+    const glare = new THREE.Mesh(screenGeo, glassGlareMat);
+    glare.position.set(cfg.x, 0.34, cfg.z + 0.004);
+    screenPivot.add(glare);
+
+    // Real perspective reflection lying FLAT on the glossy gallery floor
     const reflGeo = new THREE.PlaneGeometry(2.95, 2.2);
     const rMat = new THREE.MeshBasicMaterial({
       color: 0xb6e8cc,
       transparent: true,
-      opacity: 0.26,
+      opacity: 0.24,
       depthWrite: false
     });
     const rMesh = new THREE.Mesh(reflGeo, rMat);

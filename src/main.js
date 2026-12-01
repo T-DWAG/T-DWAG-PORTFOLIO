@@ -486,6 +486,7 @@ function animate() {
   crtPass.uniforms.uTime.value = elapsed;
   crtPass.uniforms.uGlitch.value = glitchTimer;
   crtPass.uniforms.uLightMode.value += ((isLightHelix ? 1.0 : 0.0) - crtPass.uniforms.uLightMode.value) * 0.09;
+  crtPass.uniforms.uScanline.value += ((inGallery ? 0.048 : 0.1) - crtPass.uniforms.uScanline.value) * 0.1;
 
   // Stage Visibility & Smooth Particle Dispersion Transition
   const showHero = smoothState < 0.96 && !inGallery;

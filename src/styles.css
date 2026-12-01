@@ -524,10 +524,27 @@ body.light-hud .chrome-btn:hover {
 .ch-bl { bottom: 0; left: 0; }
 .ch-br { bottom: 0; right: 0; }
 
-.dotted-smiley svg {
-  fill: var(--glow);
-  filter: drop-shadow(0 0 8px rgba(56, 255, 116, 0.65));
-  margin-bottom: 16px;
+.contact-moss-btn {
+  background: transparent;
+  border: none;
+  margin-bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.contact-moss-btn svg {
+  shape-rendering: crispEdges;
+  filter: drop-shadow(0 0 12px rgba(56, 255, 116, 0.55));
+}
+
+.contact-moss-btn:hover {
+  transform: scale(1.08);
+}
+
+.contact-moss-btn:hover svg {
+  filter: drop-shadow(0 0 18px rgba(56, 255, 116, 0.9));
 }
 
 .contact-heading {

@@ -140,7 +140,7 @@ export function createHelixGroup() {
   codeWall.rotation.z = -0.05;
   helixGroup.add(codeWall);
 
-  // 8 Floating 3D Project Portals (sized & spaced for zero intersection along the 3D helix)
+  // 8 Floating 3D Project Portals with #1 Jelly-Bend Shader & #5 Focus-to-Mute
   const cards = [];
   const cardGeo = createCurvedScreenGeo(3.25, 2.05, 0.15);
   const SPIRAL_SLOTS = 8;
@@ -150,20 +150,52 @@ export function createHelixGroup() {
     const project = PROJECTS[idx];
     const screenSlot = slot < PROJECTS.length ? 1 : 2;
     const { texture } = createProjectTexture(project, screenSlot);
-    const mat = new THREE.MeshBasicMaterial({
-      map: texture,
+    const mat = new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
       transparent: true,
-      opacity: 1.0
+      uniforms: {
+        uMap: { value: texture },
+        uVelocity: { value: 0.0 },
+        uFocus: { value: 0.0 },
+        uOpacity: { value: 1.0 }
+      },
+      vertexShader: /* glsl */ `
+        uniform float uVelocity;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          // #1 Velocity Jelly-Bend: ribbon flex & shear during scroll momentum
+          float arc = sin(uv.y * 3.14159265);
+          p.z += arc * uVelocity * 0.42;
+          p.y += (uv.x - 0.5) * uVelocity * 0.24;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D uMap;
+        uniform float uFocus;
+        uniform float uOpacity;
+        varying vec2 vUv;
+        void main() {
+          vec4 tex = texture2D(uMap, vUv);
+          // #5 Focus-to-Mute: desaturate + softly veil distant cards into mint CRT atmosphere
+          float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
+          vec3 muted = mix(tex.rgb, vec3(lum), uFocus * 0.55);
+          vec3 fogMint = vec3(0.91, 0.96, 0.93);
+          vec3 finalCol = mix(muted, fogMint, uFocus * 0.46);
+          gl_FragColor = vec4(finalCol, tex.a * uOpacity);
+        }
+      `
     });
     const mesh = new THREE.Mesh(cardGeo, mat);
     mesh.userData = { projectIndex: idx, project, slot };
 
-    const shadowGeo = createCurvedScreenGeo(3.55, 2.28, 0.18);
+    const shadowGeo = createCurvedScreenGeo(3.35, 2.15, 0.15);
     const shadowMat = new THREE.MeshBasicMaterial({
       color: 0x062114,
       transparent: true,
-      opacity: 0.14
+      opacity: 0.12
     });
     const shadowMesh = new THREE.Mesh(shadowGeo, shadowMat);
     shadowMesh.position.set(0.05, -0.07, -0.06);
@@ -339,6 +371,8 @@ export function createHelixGroup() {
 
   let activeProjectIndex = 0;
   let smoothIndex = 0;
+  let smoothVelocity = 0;
+  let dollyKick = 0;
   let focusedScreen = 1;
 
   function loadProjectIntoGallery(projectIdx, onThumbsReady) {
@@ -382,9 +416,17 @@ export function createHelixGroup() {
   }
 
   function update(time, mouse, targetPortalIndex) {
-    smoothIndex += (targetPortalIndex - smoothIndex) * 0.1;
+    const prevIndex = smoothIndex;
+    smoothIndex += (targetPortalIndex - smoothIndex) * 0.095;
+    const rawVel = (smoothIndex - prevIndex) * 14.0;
+    smoothVelocity += (THREE.MathUtils.clamp(rawVel, -1.4, 1.4) - smoothVelocity) * 0.18;
+
+    // #3 Scroll Dolly Kick: pull back slightly during scroll momentum to reveal the full 3D spiral
+    const targetDolly = -Math.min(0.95, Math.abs(targetPortalIndex - smoothIndex) * 0.92);
+    dollyKick += (targetDolly - dollyKick) * 0.1;
 
     if (helixGroup.visible) {
+      helixGroup.position.z = dollyKick;
       wallTex.offset.y = (time * 0.015 + smoothIndex * 0.12) % 1;
 
       // True 3D Cylindrical Helix Axis with physical Z/Y clearance so cards never intersect
@@ -416,7 +458,13 @@ export function createHelixGroup() {
 
         const scale = THREE.MathUtils.clamp(1.06 - absD * 0.16, 0.45, 1.06);
         card.scale.setScalar(scale);
-        card.material.opacity = THREE.MathUtils.clamp(1.0 - Math.max(0, absD - 0.35) * 0.3, 0.22, 1.0);
+
+        const opacity = THREE.MathUtils.clamp(1.0 - Math.max(0, absD - 0.35) * 0.28, 0.28, 1.0);
+        const focusMuted = THREE.MathUtils.clamp((absD - 0.25) / 1.5, 0.0, 1.0);
+
+        card.material.uniforms.uVelocity.value = smoothVelocity;
+        card.material.uniforms.uFocus.value = focusMuted;
+        card.material.uniforms.uOpacity.value = opacity;
         card.material.depthWrite = absD < 0.35;
         card.renderOrder = Math.round((10 - absD) * 10);
         card.visible = absD < 3.1;

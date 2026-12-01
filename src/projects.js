@@ -401,3 +401,69 @@ export function createProjectTexture(project, screenIdx = 1, onImageReady = null
 
   return { texture: tex, canvas };
 }
+
+export function createProjectBackTexture(project) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 640;
+  const ctx = canvas.getContext('2d');
+
+  // Frosted emerald acrylic base
+  const grad = ctx.createLinearGradient(0, 0, 1024, 640);
+  grad.addColorStop(0, '#072415');
+  grad.addColorStop(1, '#03120a');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 640);
+
+  // Subtle engineering grid
+  ctx.strokeStyle = 'rgba(56, 255, 116, 0.08)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < 1024; x += 48) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 640);
+    ctx.stroke();
+  }
+  for (let y = 0; y < 640; y += 48) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(1024, y);
+    ctx.stroke();
+  }
+
+  // Outer 1px acrylic bevel & corner registration marks
+  ctx.strokeStyle = 'rgba(56, 255, 116, 0.36)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(18, 18, 1024 - 36, 640 - 36);
+
+  ctx.fillStyle = 'rgba(214, 245, 225, 0.65)';
+  ctx.font = '500 20px "JetBrains Mono", monospace';
+  ctx.fillText('+', 30, 44);
+  ctx.fillText('+', 980, 44);
+  ctx.fillText('+', 30, 610);
+  ctx.fillText('+', 980, 610);
+
+  // Large minimal index watermark
+  ctx.fillStyle = 'rgba(56, 255, 116, 0.14)';
+  ctx.font = '700 220px "JetBrains Mono", monospace';
+  ctx.fillText(project.indexLabel, 58, 360);
+
+  // Minimal engineering metadata
+  ctx.fillStyle = '#38ff74';
+  ctx.font = '500 20px "JetBrains Mono", monospace';
+  ctx.fillText(`LAB_ARCHIVE // ${project.indexLabel}`, 64, 96);
+
+  ctx.fillStyle = '#d6f5e1';
+  ctx.font = '600 40px "JetBrains Mono", monospace';
+  ctx.fillText(project.title, 64, 468);
+
+  ctx.fillStyle = '#86a894';
+  ctx.font = '500 20px "JetBrains Mono", monospace';
+  ctx.fillText(`STACK: ${project.roleLines.join(' · ')}`, 64, 514);
+  ctx.fillText('T-DWAG // CHENGDU — ACRYLIC PLATE REV.26', 64, 566);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}

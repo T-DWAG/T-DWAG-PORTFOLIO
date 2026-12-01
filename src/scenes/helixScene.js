@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PROJECTS, createProjectTexture } from '../projects.js';
+import { PROJECTS, createProjectTexture, createProjectBackTexture } from '../projects.js';
 
 function createCurvedScreenGeo(width, height, bend = 0.22) {
   const geo = new THREE.PlaneGeometry(width, height, 28, 16);
@@ -150,11 +150,13 @@ export function createHelixGroup() {
     const project = PROJECTS[idx];
     const screenSlot = slot < PROJECTS.length ? 1 : 2;
     const { texture } = createProjectTexture(project, screenSlot);
+    const backTexture = createProjectBackTexture(project);
     const mat = new THREE.ShaderMaterial({
       side: THREE.DoubleSide,
       transparent: true,
       uniforms: {
         uMap: { value: texture },
+        uBackMap: { value: backTexture },
         uVelocity: { value: 0.0 },
         uFocus: { value: 0.0 },
         uOpacity: { value: 1.0 }
@@ -174,17 +176,22 @@ export function createHelixGroup() {
       `,
       fragmentShader: /* glsl */ `
         uniform sampler2D uMap;
+        uniform sampler2D uBackMap;
         uniform float uFocus;
         uniform float uOpacity;
         varying vec2 vUv;
         void main() {
-          vec4 tex = texture2D(uMap, vUv);
+          // #4 Double-sided frosted acrylic backplate when viewing back face (un-mirrored!)
+          vec4 tex = gl_FrontFacing
+            ? texture2D(uMap, vUv)
+            : texture2D(uBackMap, vec2(1.0 - vUv.x, vUv.y));
+          float alphaMul = gl_FrontFacing ? 1.0 : 0.9;
           // #5 Focus-to-Mute: desaturate + softly veil distant cards into mint CRT atmosphere
           float lum = dot(tex.rgb, vec3(0.299, 0.587, 0.114));
           vec3 muted = mix(tex.rgb, vec3(lum), uFocus * 0.55);
           vec3 fogMint = vec3(0.91, 0.96, 0.93);
           vec3 finalCol = mix(muted, fogMint, uFocus * 0.46);
-          gl_FragColor = vec4(finalCol, tex.a * uOpacity);
+          gl_FragColor = vec4(finalCol, tex.a * uOpacity * alphaMul);
         }
       `
     });

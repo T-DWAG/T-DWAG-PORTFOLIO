@@ -99,12 +99,12 @@ export function createHeroGroup() {
     ctx.drawImage(img, 0, 0, img.width, img.height * 0.94, 0, 0, gridW, gridH);
     const data = ctx.getImageData(0, 0, gridW, gridH).data;
 
-    // T-DWAG Phosphor Green CRT Ramp (#03100a -> #0c4223 -> #1eb858 -> #38ff74 -> #d6f5e1)
-    const cDeep = new THREE.Color(0x062112);
-    const cForest = new THREE.Color(0x0e542c);
-    const cEmerald = new THREE.Color(0x1db954);
-    const cGlow = new THREE.Color(0x38ff74);
-    const cMint = new THREE.Color(0xd6f5e1);
+    // Refined Sculptural Phosphor-Mint Ramp (avoids neon-green blowout, adds icy mint-white highlights)
+    const cDeep = new THREE.Color(0x071a10);
+    const cForest = new THREE.Color(0x114529);
+    const cSage = new THREE.Color(0x288c56);
+    const cMint = new THREE.Color(0x9ee8be);
+    const cIvory = new THREE.Color(0xeefcf4);
 
     const step = 0.062;
     const built = [];
@@ -127,26 +127,27 @@ export function createHeroGroup() {
         if (bottomFade < 0.05) continue;
 
         const inFace = Math.abs(nx) < 0.34 && ny > -0.15 && ny < 0.52;
-        const liftedLum = inFace ? 0.14 + lum * 1.18 : lum * 1.28;
-        const boostedLum = Math.pow(THREE.MathUtils.clamp(liftedLum, 0, 1), 0.82);
+        const liftedLum = inFace ? 0.12 + lum * 1.05 : 0.04 + lum * 1.15;
+        const boostedLum = Math.pow(THREE.MathUtils.clamp(liftedLum, 0, 1), 0.9);
 
         const baseColor = new THREE.Color();
-        if (boostedLum < 0.2) {
-          baseColor.copy(cDeep).lerp(cForest, boostedLum / 0.2);
-        } else if (boostedLum < 0.48) {
-          baseColor.copy(cForest).lerp(cEmerald, (boostedLum - 0.2) / 0.28);
+        if (boostedLum < 0.22) {
+          baseColor.copy(cDeep).lerp(cForest, boostedLum / 0.22);
+        } else if (boostedLum < 0.5) {
+          baseColor.copy(cForest).lerp(cSage, (boostedLum - 0.22) / 0.28);
         } else if (boostedLum < 0.78) {
-          baseColor.copy(cEmerald).lerp(cGlow, (boostedLum - 0.48) / 0.3);
+          baseColor.copy(cSage).lerp(cMint, (boostedLum - 0.5) / 0.28);
         } else {
-          baseColor.copy(cGlow).lerp(cMint, (boostedLum - 0.78) / 0.22);
+          baseColor.copy(cMint).lerp(cIvory, (boostedLum - 0.78) / 0.22);
         }
 
+        // Cool teal/cyan edge rim separation on hair & shoulders
         const rim = Math.max(0, b - r) * 1.4;
         if (rim > 0.08) {
-          baseColor.lerp(new THREE.Color(0x22d3ee), Math.min(rim * 0.45, 0.35));
+          baseColor.lerp(new THREE.Color(0x5eead4), Math.min(rim * 0.45, 0.38));
         }
 
-        baseColor.multiplyScalar(0.28 + 0.72 * bottomFade);
+        baseColor.multiplyScalar(0.32 + 0.68 * bottomFade);
 
         const headCenterY = 0.22;
         const headRad = Math.max(0, 1.0 - (nx * nx * 2.9 + (ny - headCenterY) * (ny - headCenterY) * 2.0));
@@ -180,8 +181,14 @@ export function createHeroGroup() {
 
     voxels = built;
 
-    const boxGeo = new THREE.BoxGeometry(step * 0.93, step * 0.93, step * 1.85);
-    const boxMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const boxGeo = new THREE.BoxGeometry(step * 0.92, step * 0.92, step * 1.85);
+    const boxMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.44,
+      metalness: 0.16,
+      emissive: new THREE.Color(0x092b18),
+      emissiveIntensity: 0.55
+    });
 
     instanced = new THREE.InstancedMesh(boxGeo, boxMat, voxels.length);
     voxels.forEach((v, i) => {
@@ -195,6 +202,19 @@ export function createHeroGroup() {
     if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
     voxelPivot.add(instanced);
   };
+
+  // Sculptural 3-Point Studio Lighting on the 3D Voxel Bust
+  const keyLight = new THREE.DirectionalLight(0xeefcf4, 2.2);
+  keyLight.position.set(2.8, 3.2, 4.5);
+  group.add(keyLight);
+
+  const rimLightLeft = new THREE.PointLight(0x5eead4, 16, 14);
+  rimLightLeft.position.set(-3.8, 0.8, 2.2);
+  group.add(rimLightLeft);
+
+  const fillLight = new THREE.DirectionalLight(0x38ff74, 0.65);
+  fillLight.position.set(0, -2.5, 3.0);
+  group.add(fillLight);
 
   function triggerShockwave() {
     shockwave = 0.75;

@@ -31,25 +31,30 @@ export function createHeroGroup() {
         float r2 = dot(p, p);
         vec2 curved = p * (1.0 + r2 * 0.24) + uMouse * 0.035;
 
-        // Full-bleed curved CRT latitude & meridian grid (edges retain 25% brightness, zero dead black!)
+        // Dual-layer oscilloscope graticule: major grid (8.5x5.2) + 4x4 full-bleed fine sub-grid (34x20.8)
         vec2 gridUv = curved * vec2(8.5, 5.2);
         vec2 f = abs(fract(gridUv - 0.5) - 0.5) / max(fwidth(gridUv), vec2(0.001));
-        float line = 1.0 - min(min(f.x, f.y), 1.0);
+        float majorLine = 1.0 - min(min(f.x, f.y), 1.0);
+
+        vec2 subUv = curved * vec2(34.0, 20.8);
+        vec2 sf = abs(fract(subUv - 0.5) - 0.5) / max(fwidth(subUv), vec2(0.001));
+        float subLine = 1.0 - min(min(sf.x, sf.y), 1.0);
 
         float radial = length(p);
-        float edgeKeep = mix(0.26, 1.0, smoothstep(1.55, 0.15, radial));
+        float edgeKeep = mix(0.28, 1.0, smoothstep(1.55, 0.15, radial));
 
-        // Energized phosphor glass tube ambient glow (eliminates harsh #000 voids)
+        // Energized phosphor glass tube ambient glow
         float centerAura = exp(-radial * radial * 1.45);
         vec3 phosphorTube = vec3(0.014, 0.064, 0.035) * mix(0.38, 1.0, centerAura);
-        vec3 gridCol = vec3(0.10, 0.56, 0.28) * line * 0.72 * edgeKeep;
+        vec3 subCol = vec3(0.06, 0.34, 0.18) * subLine * 0.24 * edgeKeep;
+        vec3 majorCol = vec3(0.11, 0.60, 0.30) * majorLine * 0.66 * edgeKeep;
 
-        // Subtle animated scan sweep across the curved CRT glass
+        // Subtle animated scan sweep across both grid layers
         float sweep = exp(-pow((vUv.y - fract(uTime * 0.08)) * 18.0, 2.0));
-        vec3 sweepCol = vec3(0.22, 0.95, 0.45) * line * sweep * 0.28 * edgeKeep;
+        vec3 sweepCol = vec3(0.22, 0.95, 0.45) * (majorLine * 0.28 + subLine * 0.12) * sweep * edgeKeep;
 
-        vec3 col = phosphorTube + gridCol + sweepCol;
-        float alpha = clamp((0.68 * mix(0.42, 1.0, centerAura) + line * 0.65 * edgeKeep), 0.0, 1.0) * uFade;
+        vec3 col = phosphorTube + subCol + majorCol + sweepCol;
+        float alpha = clamp((0.68 * mix(0.42, 1.0, centerAura) + (majorLine * 0.62 + subLine * 0.22) * edgeKeep), 0.0, 1.0) * uFade;
         gl_FragColor = vec4(col, alpha);
       }
     `

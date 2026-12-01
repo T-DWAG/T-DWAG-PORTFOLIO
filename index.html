@@ -121,19 +121,25 @@
       <span class="crosshair ch-br">+</span>
 
       <button id="contact-moss-btn" class="contact-moss-btn" type="button" title="Ask MOSS">
-        <svg class="moss-hud-rings" viewBox="0 0 88 88" width="84" height="84" aria-hidden="true">
-          <g class="moss-ring-outer">
-            <circle cx="44" cy="44" r="39" fill="none" stroke="rgba(34, 211, 238, 0.55)" stroke-width="1" stroke-dasharray="14 6 3 6" />
-            <line x1="44" y1="1" x2="44" y2="7" stroke="#22d3ee" stroke-width="1.4" />
-            <line x1="44" y1="81" x2="44" y2="87" stroke="#22d3ee" stroke-width="1.4" />
-            <line x1="1" y1="44" x2="7" y2="44" stroke="#22d3ee" stroke-width="1.4" />
-            <line x1="81" y1="44" x2="87" y2="44" stroke="#22d3ee" stroke-width="1.4" />
+        <svg id="moss-hud-rings" class="moss-hud-rings" viewBox="0 0 160 160" width="98" height="98" aria-hidden="true">
+          <g id="moss-vernier-group" class="moss-ring-outer"></g>
+          <g id="moss-arc-group" class="moss-ring-inner">
+            <!-- Asymmetric 60deg optical arcs (top-left & bottom-right) -->
+            <path d="M 38 44 A 56 56 0 0 1 92 25" fill="none" stroke="rgba(214, 245, 225, 0.42)" stroke-width="0.9" />
+            <path d="M 122 116 A 56 56 0 0 1 68 135" fill="none" stroke="rgba(214, 245, 225, 0.42)" stroke-width="0.9" />
+            <!-- Single live phosphor-green vernier dot -->
+            <circle cx="92" cy="25" r="2.1" fill="#38ff74" />
           </g>
-          <g class="moss-ring-inner">
-            <circle cx="44" cy="44" r="32" fill="none" stroke="rgba(56, 255, 116, 0.72)" stroke-width="1.2" stroke-dasharray="22 12 6 12" />
+          <!-- Minimal L-shaped optical focus brackets -->
+          <g class="moss-brackets" fill="none" stroke="rgba(214, 245, 225, 0.48)" stroke-width="1">
+            <path d="M 30 40 L 30 30 L 40 30" />
+            <path d="M 120 30 L 130 30 L 130 40" />
+            <path d="M 30 120 L 30 130 L 40 130" />
+            <path d="M 120 130 L 130 130 L 130 120" />
           </g>
+          <text x="112" y="148" fill="rgba(214, 245, 225, 0.38)" font-family="JetBrains Mono, monospace" font-size="6.5" letter-spacing="0.8">OPT.11</text>
         </svg>
-        <svg id="contact-moss-svg" class="moss-pixel-eye" viewBox="0 0 11 11" width="44" height="44" aria-label="MOSS Eye"></svg>
+        <svg id="contact-moss-svg" class="moss-pixel-eye" viewBox="0 0 11 11" width="40" height="40" aria-label="MOSS Eye"></svg>
       </button>
 
       <h2 class="contact-heading">LET'S BUILD YOUR<br />NEXT AI SYSTEM</h2>

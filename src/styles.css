@@ -526,11 +526,11 @@ body.light-hud .chrome-btn:hover {
 
 .contact-moss-btn {
   position: relative;
-  width: 84px;
-  height: 84px;
+  width: 98px;
+  height: 98px;
   background: transparent;
   border: none;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -541,17 +541,22 @@ body.light-hud .chrome-btn:hover {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  transition: transform 0.25s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .moss-ring-outer {
-  transform-origin: 44px 44px;
-  animation: mossSpinCW 14s linear infinite;
+  transform-origin: 80px 80px;
+  animation: mossSpinCW 28s linear infinite;
 }
 
 .moss-ring-inner {
-  transform-origin: 44px 44px;
-  animation: mossSpinCCW 8s linear infinite;
+  transform-origin: 80px 80px;
+  animation: mossSpinCCW 12s linear infinite;
+}
+
+.moss-brackets {
+  transform-origin: 80px 80px;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.24s ease;
 }
 
 .moss-pixel-eye {
@@ -559,29 +564,30 @@ body.light-hud .chrome-btn:hover {
   z-index: 1;
   shape-rendering: crispEdges;
   filter:
-    drop-shadow(-1.5px 0 rgba(34, 211, 238, 0.75))
-    drop-shadow(1.5px 0 rgba(255, 42, 133, 0.65))
-    drop-shadow(0 0 12px rgba(56, 255, 116, 0.6));
-  transition: transform 0.09s ease-out;
+    drop-shadow(-1px 0 rgba(34, 211, 238, 0.55))
+    drop-shadow(1px 0 rgba(255, 42, 133, 0.45))
+    drop-shadow(0 0 10px rgba(56, 255, 116, 0.48));
+  transition: transform 0.09s ease-out, filter 0.2s ease;
 }
 
-.contact-moss-btn:hover .moss-hud-rings {
-  transform: scale(0.9);
+.contact-moss-btn:hover .moss-brackets {
+  transform: scale(0.92);
+  stroke: #38ff74;
 }
 
 .contact-moss-btn:hover .moss-ring-outer {
-  animation-duration: 4s;
+  animation-duration: 9s;
 }
 
 .contact-moss-btn:hover .moss-ring-inner {
-  animation-duration: 2.5s;
+  animation-duration: 4s;
 }
 
 .contact-moss-btn:hover .moss-pixel-eye {
   filter:
-    drop-shadow(-2px 0 rgba(34, 211, 238, 0.95))
-    drop-shadow(2px 0 rgba(255, 42, 133, 0.85))
-    drop-shadow(0 0 18px rgba(56, 255, 116, 0.95));
+    drop-shadow(-1.5px 0 rgba(34, 211, 238, 0.85))
+    drop-shadow(1.5px 0 rgba(255, 42, 133, 0.7))
+    drop-shadow(0 0 16px rgba(56, 255, 116, 0.85));
 }
 
 @keyframes mossSpinCW {

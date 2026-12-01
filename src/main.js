@@ -417,7 +417,29 @@ function handleMossQuery(q) {
 
 const contactMossBtn = document.getElementById('contact-moss-btn');
 const contactMossSvg = document.getElementById('contact-moss-svg');
+const mossVernierGroup = document.getElementById('moss-vernier-group');
 let mossPupilGroup = null;
+
+if (mossVernierGroup) {
+  const ns = 'http://www.w3.org/2000/svg';
+  // 48 hairline radial vernier tick marks with breathing quadrant gaps
+  for (let i = 0; i < 48; i++) {
+    if (i % 12 === 0) continue; // breathing gaps at 0/90/180/270 deg
+    const angle = (i / 48) * Math.PI * 2;
+    const isMajor = i % 4 === 0;
+    const rIn = isMajor ? 63 : 66;
+    const rOut = 70;
+    const line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', (80 + Math.cos(angle) * rIn).toFixed(2));
+    line.setAttribute('y1', (80 + Math.sin(angle) * rIn).toFixed(2));
+    line.setAttribute('x2', (80 + Math.cos(angle) * rOut).toFixed(2));
+    line.setAttribute('y2', (80 + Math.sin(angle) * rOut).toFixed(2));
+    line.setAttribute('stroke', isMajor ? 'rgba(214, 245, 225, 0.36)' : 'rgba(214, 245, 225, 0.16)');
+    line.setAttribute('stroke-width', isMajor ? '0.9' : '0.6');
+    mossVernierGroup.appendChild(line);
+  }
+}
+
 if (contactMossSvg) {
   const ns = 'http://www.w3.org/2000/svg';
   const ringGroup = document.createElementNS(ns, 'g');

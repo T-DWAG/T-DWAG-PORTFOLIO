@@ -148,7 +148,9 @@ export function createHelixGroup() {
     const { texture } = createProjectTexture(project, 1);
     const mat = new THREE.MeshBasicMaterial({
       map: texture,
-      side: THREE.DoubleSide
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 1.0
     });
     const mesh = new THREE.Mesh(cardGeo, mat);
     mesh.userData = { projectIndex: idx, project };
@@ -385,19 +387,22 @@ export function createHelixGroup() {
         const d = idx - smoothIndex;
         const absD = Math.abs(d);
 
-        // Nudge active card +0.32 right so SELECTED WORK on the left has crisp breathing room!
-        const x = 0.32 + d * 2.75 + Math.sin(d * 0.9) * 0.32;
-        const y = -d * 2.55 + Math.sin(time * 1.4 + idx) * 0.035;
-        const z = 0.5 - absD * 2.35;
+        // True cylindrical 3D helical spiral + depth fade so adjacent cards recede gracefully
+        const theta = d * 0.92;
+        const radius = 3.45;
+        const x = 0.28 + Math.sin(theta) * radius;
+        const y = -d * 2.15 + Math.sin(time * 1.4 + idx) * 0.035;
+        const z = 0.55 - (1.0 - Math.cos(theta)) * 2.4 - absD * 0.75;
 
         card.position.set(x, y, z);
-        card.rotation.y = -d * 0.42 + mouse.x * (absD < 0.4 ? 0.08 : 0.02);
-        card.rotation.x = d * 0.18 - mouse.y * (absD < 0.4 ? 0.06 : 0.01);
-        card.rotation.z = -d * 0.34;
+        card.rotation.y = -theta * 0.65 + mouse.x * (absD < 0.4 ? 0.08 : 0.02);
+        card.rotation.x = d * 0.2 - mouse.y * (absD < 0.4 ? 0.06 : 0.01);
+        card.rotation.z = -Math.sin(theta) * 0.26;
 
-        const scale = THREE.MathUtils.clamp(1.0 - absD * 0.18, 0.58, 1.0);
+        const scale = THREE.MathUtils.clamp(1.0 - absD * 0.24, 0.42, 1.0);
         card.scale.setScalar(scale);
-        card.visible = absD < 2.2;
+        card.material.opacity = THREE.MathUtils.clamp(1.0 - absD * 0.42, 0.2, 1.0);
+        card.visible = absD < 2.8;
       });
     }
 

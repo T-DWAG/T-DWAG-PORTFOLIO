@@ -529,9 +529,9 @@ export function createHelixGroup() {
       helixGroup.position.z = dollyKick;
       wallTex.offset.y = (time * 0.015 + smoothIndex * 0.12) % 1;
 
-      // Shift helix center left when MOSS drawer is open so cards never sit behind MOSS
-      const axisX = 0.38 - smoothAvoid * 1.15;
-      const axisZ = -3.65;
+      // Shift helix center left & pull back slightly when MOSS drawer is open so cards sit cleanly between rails
+      const axisX = 0.38 - smoothAvoid * 0.85;
+      const axisZ = -3.65 - smoothAvoid * 0.65;
       const radius = 4.35;
       const turnAngle = 0.78;
       const spacingY = 2.18;
@@ -572,11 +572,11 @@ export function createHelixGroup() {
     }
 
     if (galleryGroup.visible) {
-      // Keep screens parallel to viewport; smoothly shift left & pull back slightly when MOSS drawer is open!
+      // Keep screens parallel to viewport; pull back & shift left enough so ALL 3 screens clear the MOSS drawer!
       screenPivot.position.set(0, 0, 0);
       const isOverview = focusedScreen === 3;
-      const avoidShiftX = isOverview ? -1.45 * smoothAvoid : -1.05 * smoothAvoid;
-      const avoidPullZ = isOverview ? -0.95 * smoothAvoid : -0.65 * smoothAvoid;
+      const avoidShiftX = isOverview ? -2.2 * smoothAvoid : -1.35 * smoothAvoid;
+      const avoidPullZ = isOverview ? -2.25 * smoothAvoid : -0.85 * smoothAvoid;
       const targetX = (isOverview ? -mouse.x * 0.34 : (1 - focusedScreen) * 3.35 - mouse.x * 0.1) + avoidShiftX;
       const targetY = isOverview ? mouse.y * 0.14 : -0.14 + mouse.y * 0.06;
       const targetZ = (isOverview ? 0.0 : 2.65) + avoidPullZ;

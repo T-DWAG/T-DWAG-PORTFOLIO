@@ -228,19 +228,19 @@ body.light-hud #crt-bezel {
   line-height: 1;
 }
 
-/* Light-Mode Chrome Adaptation for Helix */
-body.light-hud .chrome-btn {
+/* Light-Mode Chrome Adaptation for Helix (scoped to top HUD bar only so dark drawers/modals stay bright!) */
+body.light-hud .hud .chrome-btn {
   color: var(--ink-dark);
   text-shadow: none;
 }
 
-body.light-hud .chrome-brand,
-body.light-hud .moss-dot {
+body.light-hud .hud .chrome-brand,
+body.light-hud .hud .moss-dot {
   color: #0b6e35;
   text-shadow: none;
 }
 
-body.light-hud .chrome-btn:hover {
+body.light-hud .hud .chrome-btn:hover {
   color: #0b6e35;
 }
 

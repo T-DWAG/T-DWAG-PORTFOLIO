@@ -479,16 +479,17 @@ export function createHelixGroup() {
     }
 
     if (galleryGroup.visible) {
-      // Smoothly zoom & pan right up to the selected gallery screen (or pull back for wide overview on slot 3)
+      // Keep screens locked to walls/spotlights/reflections; walk the whole gallery space forward 2.65 units
+      screenPivot.position.set(0, 0, 0);
       const isOverview = focusedScreen === 3;
-      const targetPanX = isOverview ? -mouse.x * 0.34 : (1 - focusedScreen) * 3.25 - mouse.x * 0.14;
-      const targetPanY = isOverview ? mouse.y * 0.14 : -0.18 + mouse.y * 0.08;
-      const targetPanZ = isOverview ? 0.0 : 4.25;
-      const targetRotY = isOverview ? mouse.x * 0.04 : (focusedScreen - 1) * -0.14;
+      const targetX = isOverview ? -mouse.x * 0.34 : (1 - focusedScreen) * 3.15 - mouse.x * 0.12;
+      const targetY = isOverview ? mouse.y * 0.14 : -0.14 + mouse.y * 0.07;
+      const targetZ = isOverview ? 0.0 : 2.65;
+      const targetRotY = isOverview ? mouse.x * 0.04 : (focusedScreen - 1) * -0.12;
 
-      screenPivot.position.x += (targetPanX - screenPivot.position.x) * 0.09;
-      screenPivot.position.y += (targetPanY - screenPivot.position.y) * 0.09;
-      screenPivot.position.z += (targetPanZ - screenPivot.position.z) * 0.09;
+      galleryGroup.position.x += (targetX - galleryGroup.position.x) * 0.085;
+      galleryGroup.position.y += (targetY - galleryGroup.position.y) * 0.085;
+      galleryGroup.position.z += (targetZ - galleryGroup.position.z) * 0.085;
       galleryGroup.rotation.y += (targetRotY - galleryGroup.rotation.y) * 0.08;
     }
   }

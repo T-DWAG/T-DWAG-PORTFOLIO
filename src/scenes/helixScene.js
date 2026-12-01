@@ -140,12 +140,16 @@ export function createHelixGroup() {
   codeWall.rotation.z = -0.05;
   helixGroup.add(codeWall);
 
-  // 4 Curved Floating 3D Project Portals (sized cleanly so SELECTED WORK never collides!)
+  // 8 Floating 3D Project Portals (4 projects x 2 spiral turns so the 3D helix ribbon is unmistakably visible!)
   const cards = [];
-  const cardGeo = createCurvedScreenGeo(4.1, 2.58, 0.2);
+  const cardGeo = createCurvedScreenGeo(3.45, 2.18, 0.18);
+  const SPIRAL_SLOTS = 8;
 
-  PROJECTS.forEach((project, idx) => {
-    const { texture } = createProjectTexture(project, 1);
+  for (let slot = 0; slot < SPIRAL_SLOTS; slot++) {
+    const idx = slot % PROJECTS.length;
+    const project = PROJECTS[idx];
+    const screenSlot = slot < PROJECTS.length ? 1 : 2;
+    const { texture } = createProjectTexture(project, screenSlot);
     const mat = new THREE.MeshBasicMaterial({
       map: texture,
       side: THREE.DoubleSide,
@@ -153,11 +157,11 @@ export function createHelixGroup() {
       opacity: 1.0
     });
     const mesh = new THREE.Mesh(cardGeo, mat);
-    mesh.userData = { projectIndex: idx, project };
+    mesh.userData = { projectIndex: idx, project, slot };
 
-    const shadowGeo = createCurvedScreenGeo(4.2, 2.68, 0.2);
+    const shadowGeo = createCurvedScreenGeo(3.55, 2.28, 0.18);
     const shadowMat = new THREE.MeshBasicMaterial({
-      color: 0x3b1f66,
+      color: 0x062114,
       transparent: true,
       opacity: 0.14
     });
@@ -167,7 +171,7 @@ export function createHelixGroup() {
 
     helixGroup.add(mesh);
     cards.push(mesh);
-  });
+  }
 
   // ==============================================================
   // 2B. DARK VAULTED-CEILING ARCHITECTURAL GALLERY (Step 29 Shot 5)
@@ -383,26 +387,40 @@ export function createHelixGroup() {
     if (helixGroup.visible) {
       wallTex.offset.y = (time * 0.015 + smoothIndex * 0.12) % 1;
 
-      cards.forEach((card, idx) => {
-        const d = idx - smoothIndex;
+      // True 3D Cylindrical Helix Axis at (axisX, y, axisZ) with outward-facing tangent cards
+      const axisX = 0.35;
+      const axisZ = -2.85;
+      const radius = 3.45;
+      const turnAngle = 0.78;
+      const spacingY = 1.48;
+
+      cards.forEach((card, slot) => {
+        // Wrap distance cleanly across the 8-card spiral so 4-5 cards are always visible along the ribbon
+        let d = slot - smoothIndex;
+        if (d > SPIRAL_SLOTS / 2) d -= SPIRAL_SLOTS;
+        if (d < -SPIRAL_SLOTS / 2) d += SPIRAL_SLOTS;
         const absD = Math.abs(d);
 
-        // True cylindrical 3D helical spiral + depth fade so adjacent cards recede gracefully
-        const theta = d * 0.92;
-        const radius = 3.45;
-        const x = 0.28 + Math.sin(theta) * radius;
-        const y = -d * 2.15 + Math.sin(time * 1.4 + idx) * 0.035;
-        const z = 0.55 - (1.0 - Math.cos(theta)) * 2.4 - absD * 0.75;
+        const theta = d * turnAngle;
+        const x = axisX + Math.sin(theta) * radius;
+        const z = axisZ + Math.cos(theta) * radius;
+        const y = -d * spacingY + Math.sin(time * 1.4 + slot) * 0.03;
 
         card.position.set(x, y, z);
-        card.rotation.y = -theta * 0.65 + mouse.x * (absD < 0.4 ? 0.08 : 0.02);
-        card.rotation.x = d * 0.2 - mouse.y * (absD < 0.4 ? 0.06 : 0.01);
-        card.rotation.z = -Math.sin(theta) * 0.26;
+        // Orient outward from cylinder axis (0, y, axisZ) -> true 3D spiral tangent!
+        card.lookAt(axisX, y, axisZ);
+        card.rotateY(Math.PI);
 
-        const scale = THREE.MathUtils.clamp(1.0 - absD * 0.24, 0.42, 1.0);
+        // Subtle mouse tilt on active center card
+        if (absD < 0.45) {
+          card.rotation.y += mouse.x * 0.09;
+          card.rotation.x -= mouse.y * 0.06;
+        }
+
+        const scale = THREE.MathUtils.clamp(1.06 - absD * 0.16, 0.45, 1.06);
         card.scale.setScalar(scale);
-        card.material.opacity = THREE.MathUtils.clamp(1.0 - absD * 0.42, 0.2, 1.0);
-        card.visible = absD < 2.8;
+        card.material.opacity = THREE.MathUtils.clamp(1.0 - Math.max(0, absD - 0.35) * 0.32, 0.18, 1.0);
+        card.visible = absD < 3.1;
       });
     }
 

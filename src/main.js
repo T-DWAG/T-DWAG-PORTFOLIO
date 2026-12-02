@@ -226,6 +226,7 @@ const bootHandled =
   window.CrtBoot.start({
     onDone: () => {
       triggerGlitch(0.65);
+      hero.triggerAssemble(0.32);
     }
   });
 
@@ -241,6 +242,7 @@ if (!bootHandled) {
       setTimeout(() => {
         loaderEl.classList.add('done');
         triggerGlitch(0.55);
+        hero.triggerAssemble(0.12);
       }, 180);
     } else {
       loaderFill.style.width = `${loadPct}%`;

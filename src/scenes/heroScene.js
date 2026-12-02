@@ -86,15 +86,17 @@ export function createHeroGroup() {
 
   const img = new Image();
   img.crossOrigin = 'anonymous';
-  img.src = '/portrait.jpg';
+  img.src = '/tdwag/portrait-voxel.png';
   img.onload = () => {
-    const gridW = 92;
+    // True 1:1 sampling grid & world scale (zero vertical stretching!)
+    const gridW = 96;
     const gridH = 96;
     const off = document.createElement('canvas');
     off.width = gridW;
     off.height = gridH;
     const ctx = off.getContext('2d');
-    ctx.drawImage(img, 0, 0, img.width, img.height * 0.94, 0, 0, gridW, gridH);
+    ctx.clearRect(0, 0, gridW, gridH);
+    ctx.drawImage(img, 0, 0, img.width, img.height, 0, 0, gridW, gridH);
     const data = ctx.getImageData(0, 0, gridW, gridH).data;
 
     // Refined Sculptural Phosphor-Mint Ramp (avoids neon-green blowout, adds icy mint-white highlights)
@@ -104,29 +106,50 @@ export function createHeroGroup() {
     const cMint = new THREE.Color(0x9ee8be);
     const cIvory = new THREE.Color(0xeefcf4);
 
-    const step = 0.062;
+    const step = 0.06;
     const built = [];
+
+    const alphaAt = (x, y) => {
+      if (x < 0 || x >= gridW || y < 0 || y >= gridH) return 0;
+      return data[(y * gridW + x) * 4 + 3] / 255;
+    };
 
     for (let py = 0; py < gridH; py++) {
       for (let px = 0; px < gridW; px++) {
         const idx = (py * gridW + px) * 4;
+        const a = data[idx + 3] / 255;
+        if (a < 0.22) continue;
+
         const r = data[idx] / 255;
         const g = data[idx + 1] / 255;
         const b = data[idx + 2] / 255;
         const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-        const maxC = Math.max(r, g, b);
-
-        if (maxC < 0.04) continue;
 
         const nx = (px / (gridW - 1)) * 2 - 1;
         const ny = 1 - (py / (gridH - 1)) * 2;
 
-        const bottomFade = THREE.MathUtils.smoothstep(ny, -1.0, -0.78);
-        if (bottomFade < 0.05) continue;
+        const h1 = Math.sin(px * 12.9898 + py * 78.233) * 43758.5453;
+        const h2 = Math.sin(px * 93.9898 + py * 67.345) * 28461.1234;
+        const rand1 = (h1 - Math.floor(h1)) * 2 - 1;
+        const rand2 = (h2 - Math.floor(h2)) * 2 - 1;
+        const hash01 = h2 - Math.floor(h2);
 
-        const inFace = Math.abs(nx) < 0.34 && ny > -0.15 && ny < 0.52;
-        const liftedLum = inFace ? 0.12 + lum * 1.05 : 0.04 + lum * 1.15;
-        const boostedLum = Math.pow(THREE.MathUtils.clamp(liftedLum, 0, 1), 0.9);
+        // Curved sculptural bust fade: keeps full head/hair/chest, tapers outer shoulders & bottom organically
+        const edgeY = -0.94 + nx * nx * 0.34;
+        const bottomArcFade = THREE.MathUtils.smoothstep(ny, edgeY, edgeY + 0.44);
+        const sideTaper = 1.0 - THREE.MathUtils.smoothstep(Math.abs(nx), 0.78, 0.99);
+        const shoulderZone = 1.0 - THREE.MathUtils.smoothstep(ny, -0.58, -0.30);
+        const bustFade = bottomArcFade * THREE.MathUtils.lerp(1.0, sideTaper, shoulderZone);
+        if (bustFade < 0.04) continue;
+        // Feathered voxel dissolution at the bottom edge so there is no hard horizontal cutoff line
+        if (bustFade < 0.52 && hash01 > Math.pow(bustFade / 0.52, 0.85)) continue;
+
+        // Calibrated face region & gentle white-shirt highlight compression so the face stays focal
+        const inFace = Math.abs(nx) < 0.34 && ny > -0.32 && ny < 0.48;
+        const inShirt = ny < -0.34 && Math.abs(nx) < 0.42 && lum > 0.52;
+        const adjLum = inShirt ? 0.52 + (lum - 0.52) * 0.42 : lum;
+        const liftedLum = inFace ? 0.10 + adjLum * 1.02 : 0.06 + adjLum * 0.98;
+        const boostedLum = Math.pow(THREE.MathUtils.clamp(liftedLum, 0, 1), 0.92);
 
         const baseColor = new THREE.Color();
         if (boostedLum < 0.22) {
@@ -139,28 +162,38 @@ export function createHeroGroup() {
           baseColor.copy(cMint).lerp(cIvory, (boostedLum - 0.78) / 0.22);
         }
 
-        // Cool teal/cyan edge rim separation on hair & shoulders
-        const rim = Math.max(0, b - r) * 1.4;
-        if (rim > 0.08) {
-          baseColor.lerp(new THREE.Color(0x5eead4), Math.min(rim * 0.45, 0.38));
+        // Cool teal/cyan edge rim separation derived from alpha silhouette on hair & shoulders
+        const minNeighborA = Math.min(
+          alphaAt(px - 2, py),
+          alphaAt(px + 2, py),
+          alphaAt(px, py - 2),
+          alphaAt(px, py + 2)
+        );
+        const silhouetteRim = THREE.MathUtils.clamp((a - minNeighborA) * 1.15, 0, 1);
+        if (silhouetteRim > 0.15 && ny > -0.58) {
+          baseColor.lerp(new THREE.Color(0x5eead4), silhouetteRim * 0.34 * bustFade);
         }
 
-        baseColor.multiplyScalar(0.32 + 0.68 * bottomFade);
+        baseColor.multiplyScalar((0.06 + 0.94 * Math.pow(bustFade, 0.85)) * (0.78 + 0.22 * a));
 
-        const headCenterY = 0.22;
-        const headRad = Math.max(0, 1.0 - (nx * nx * 2.9 + (ny - headCenterY) * (ny - headCenterY) * 2.0));
-        const noseRidge = Math.exp(-((nx * nx) * 38.0 + (ny - 0.14) * (ny - 0.14) * 16.0)) * 0.22;
-        const torsoRad = Math.max(0, 1.0 - (nx * nx * 1.15 + (ny + 0.85) * (ny + 0.85) * 1.4)) * 0.52;
-        const zDepth = Math.sqrt(headRad) * 0.98 + noseRidge + torsoRad + boostedLum * 0.18 - 0.38;
+        // Calibrated 3D depth relief matching the portrait's head, curls, nose & shoulders
+        const headCenterY = 0.14;
+        const headRad = Math.max(0, 1.0 - (nx * nx * 2.1 + (ny - headCenterY) * (ny - headCenterY) * 1.65));
+        const noseRidge = Math.exp(-((nx * nx) * 42.0 + (ny - 0.04) * (ny - 0.04) * 18.0)) * 0.22;
+        const torsoRad = Math.max(0, 1.0 - (nx * nx * 1.05 + (ny + 0.82) * (ny + 0.82) * 1.45)) * 0.52;
+        const zDepth = Math.sqrt(headRad) * 0.96 + noseRidge + torsoRad + boostedLum * 0.16 - 0.38;
 
-        const h1 = Math.sin(px * 12.9898 + py * 78.233) * 43758.5453;
-        const h2 = Math.sin(px * 93.9898 + py * 67.345) * 28461.1234;
-        const rand1 = (h1 - Math.floor(h1)) * 2 - 1;
-        const rand2 = (h2 - Math.floor(h2)) * 2 - 1;
+        const halfSpan = gridW * step * 0.48;
+        const bx = nx * halfSpan;
+        const by = ny * halfSpan - 0.06;
+        // Center-out stagger (0..0.34) so face locks in slightly before outer curls & shoulders
+        const radialNorm = THREE.MathUtils.clamp(Math.hypot(nx, ny - 0.12) / 1.35, 0, 1);
+        const stagger = radialNorm * 0.22 + (rand1 * 0.5 + 0.5) * 0.12;
+        const baseScale = THREE.MathUtils.lerp(0.24, 1.0, Math.pow(bustFade, 0.65));
 
         built.push({
-          bx: nx * (gridW * step * 0.47),
-          by: ny * (gridH * step * 0.49) - 0.05,
+          bx,
+          by,
           bz: zDepth,
           ox: 0,
           oy: 0,
@@ -170,6 +203,8 @@ export function createHeroGroup() {
           vz: 0,
           rx: rand1,
           ry: rand2,
+          stagger,
+          baseScale,
           energy: 0,
           baseColor,
           glitchCol: glitchPalette[Math.abs(Math.floor(h1)) % glitchPalette.length]
@@ -184,8 +219,8 @@ export function createHeroGroup() {
       color: 0xffffff,
       roughness: 0.44,
       metalness: 0.16,
-      emissive: new THREE.Color(0x092b18),
-      emissiveIntensity: 0.55
+      emissive: new THREE.Color(0x04160c),
+      emissiveIntensity: 0.36
     });
 
     instanced = new THREE.InstancedMesh(boxGeo, boxMat, voxels.length);
@@ -214,6 +249,17 @@ export function createHeroGroup() {
   fillLight.position.set(0, -2.5, 3.0);
   group.add(fillLight);
 
+  let assembleStarted = false;
+  let assembleTime = 0;
+  let assembleDelay = 0.32;
+  const ASSEMBLE_DURATION = 1.55;
+
+  function triggerAssemble(delay = 0.32) {
+    assembleStarted = true;
+    assembleTime = 0;
+    assembleDelay = delay;
+  }
+
   function triggerShockwave() {
     shockwave = 0.75;
   }
@@ -225,6 +271,13 @@ export function createHeroGroup() {
     gridMat.uniforms.uTime.value = time;
     gridMat.uniforms.uMouse.value.copy(mouse);
     gridMat.uniforms.uFade.value = 1.0 - THREE.MathUtils.smoothstep(transitionOut, 0.0, 0.72);
+
+    if (assembleStarted && assembleTime < assembleDelay + ASSEMBLE_DURATION + 0.2) {
+      assembleTime += dt;
+    }
+    const rawIntro = assembleStarted
+      ? THREE.MathUtils.clamp((assembleTime - assembleDelay) / ASSEMBLE_DURATION, 0, 1)
+      : 0;
 
     const targetRotY = mouse.x * 0.52;
     const targetRotX = -mouse.y * 0.2;
@@ -238,7 +291,7 @@ export function createHeroGroup() {
 
     const worldMX = mouse.x * 3.0;
     const worldMY = mouse.y * 2.35;
-    if (speed > 0.002 && transitionOut < 0.2) {
+    if (speed > 0.002 && transitionOut < 0.2 && rawIntro > 0.78) {
       trail.unshift({ x: worldMX, y: worldMY, power: Math.min(0.95, 0.25 + speed * 5.5) });
       if (trail.length > MAX_TRAIL) trail.pop();
     }
@@ -252,7 +305,7 @@ export function createHeroGroup() {
     }
 
     // Smoothly eased full-portrait particle dispersion curve (0 -> 1)
-    const scatter = transitionOut * transitionOut * (3.0 - 2.0 * transitionOut);
+    const outScatter = transitionOut * transitionOut * (3.0 - 2.0 * transitionOut);
 
     if (instanced && voxels.length > 0) {
       const springK = 18.0 * dt;
@@ -294,22 +347,44 @@ export function createHeroGroup() {
 
         v.energy = Math.max(v.energy * 0.88, impulse);
 
-        // Radial + spiral particle scatter during Hero <-> Helix transition
+        // Post-boot convergence: per-voxel staggered ease-out-quart from swirling phosphor cloud -> portrait
+        const localIntro = THREE.MathUtils.clamp((rawIntro - v.stagger) / (1.0 - v.stagger), 0, 1);
+        const introScatter = Math.pow(1.0 - localIntro, 4.0);
+
+        // Radial + spiral particle scatter during Hero <-> Helix transition & Boot convergence
         const radX = v.bx * 1.45 + v.rx * 2.6;
         const radY = v.by * 1.25 + v.ry * 2.2;
         const radZ = (0.8 + Math.abs(v.rx) * 2.4 + Math.abs(v.ry) * 1.6);
 
+        let introX = 0;
+        let introY = 0;
+        let introZ = 0;
+        if (introScatter > 0.0005) {
+          const swirl = introScatter * (1.35 + Math.abs(v.rx) * 0.85);
+          const cs = Math.cos(swirl);
+          const sn = Math.sin(swirl);
+          const drift = Math.sin(time * 1.6 + v.rx * 6.0) * 0.14 * introScatter;
+          const sx = radX * 1.15;
+          const sy = radY * 1.15;
+          introX = (sx * cs - sy * sn) * introScatter + drift;
+          introY = (sx * sn + sy * cs) * introScatter + drift * 0.6;
+          introZ = (radZ * 1.15 - 0.9) * introScatter;
+        }
+
         dummy.position.set(
-          v.bx + v.ox + radX * scatter,
-          v.by + v.oy + radY * scatter,
-          v.bz + v.oz + radZ * scatter
+          v.bx + v.ox + radX * outScatter + introX,
+          v.by + v.oy + radY * outScatter + introY,
+          v.bz + v.oz + radZ * outScatter + introZ
         );
-        const s = Math.max(0.01, (1.0 + v.energy * 0.14) * (1.0 - scatter * 0.92));
+
+        const introScale = 1.0 - introScatter * 0.56;
+        const outScale = 1.0 - outScatter * 0.92;
+        const s = Math.max(0.01, v.baseScale * (1.0 + v.energy * 0.14) * introScale * outScale);
         dummy.scale.set(s, s, s);
         dummy.updateMatrix();
         instanced.setMatrixAt(i, dummy.matrix);
 
-        const glowMix = Math.max(v.energy, scatter * 0.85);
+        const glowMix = Math.max(v.energy, outScatter * 0.85, introScatter * 0.92);
         if (glowMix > 0.06) {
           tempColor.copy(v.baseColor).lerp(v.glitchCol, Math.min(0.95, glowMix * 1.15));
           instanced.setColorAt(i, tempColor);
@@ -322,5 +397,5 @@ export function createHeroGroup() {
     }
   }
 
-  return { group, update, triggerShockwave };
+  return { group, update, triggerShockwave, triggerAssemble };
 }

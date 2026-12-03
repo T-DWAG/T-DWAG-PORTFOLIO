@@ -86,7 +86,7 @@ export function createHeroGroup() {
 
   const img = new Image();
   img.crossOrigin = 'anonymous';
-  img.src = '/tdwag/portrait-voxel.png';
+  img.src = `${import.meta.env.BASE_URL}tdwag/portrait-voxel.png`;
   img.onload = () => {
     // True 1:1 sampling grid & world scale (zero vertical stretching!)
     const gridW = 96;

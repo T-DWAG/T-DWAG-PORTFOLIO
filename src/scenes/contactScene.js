@@ -45,7 +45,7 @@ export function createContactGroup() {
   // Sample /record-shop.jpg into a true 3D Perspective-Stretched LiDAR Room
   const img = new Image();
   img.crossOrigin = 'anonymous';
-  img.src = '/record-shop.jpg';
+  img.src = `${import.meta.env.BASE_URL}record-shop.jpg`;
   img.onload = () => {
     const tex = new THREE.Texture(img);
     tex.colorSpace = THREE.SRGBColorSpace;

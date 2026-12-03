@@ -250,8 +250,9 @@ export const PROJECTS = [
 const imageCache = new Map();
 
 function loadImage(src, onLoad) {
-  if (imageCache.has(src)) {
-    const cached = imageCache.get(src);
+  const resolvedSrc = src.startsWith('/') ? `${import.meta.env.BASE_URL}${src.slice(1)}` : src;
+  if (imageCache.has(resolvedSrc)) {
+    const cached = imageCache.get(resolvedSrc);
     if (cached.complete && cached.naturalWidth > 0) {
       onLoad(cached);
     } else {
@@ -261,8 +262,8 @@ function loadImage(src, onLoad) {
   }
   const img = new Image();
   img.crossOrigin = 'anonymous';
-  img.src = src;
-  imageCache.set(src, img);
+  img.src = resolvedSrc;
+  imageCache.set(resolvedSrc, img);
   img.addEventListener('load', () => onLoad(img), { once: true });
 }
 

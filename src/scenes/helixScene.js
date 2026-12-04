@@ -424,7 +424,7 @@ export function createHelixGroup() {
     { x: 3.35, z: -2.88, ry: 0.0 }
   ];
 
-  screenPositions.forEach((cfg) => {
+  screenPositions.forEach((cfg, slotIdx) => {
     // Wall-mount drop shadow on concrete backWall (z = -3.03)
     const dropShadow = new THREE.Mesh(new THREE.PlaneGeometry(3.55, 2.38), wallShadowMat);
     dropShadow.position.set(cfg.x, 0.28, -3.03);
@@ -444,6 +444,7 @@ export function createHelixGroup() {
     const sMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const sMesh = new THREE.Mesh(screenGeo, sMat);
     sMesh.position.set(cfg.x, 0.34, cfg.z);
+    sMesh.userData = { gallerySlot: slotIdx };
     screenPivot.add(sMesh);
     screens.push(sMesh);
 
@@ -572,14 +573,14 @@ export function createHelixGroup() {
     }
 
     if (galleryGroup.visible) {
-      // Keep screens parallel to viewport; pull back & shift left enough so ALL 3 screens clear the MOSS drawer!
+      // Keep screens parallel to viewport; pull closer when inspecting a single screen so diagrams stay legible!
       screenPivot.position.set(0, 0, 0);
       const isOverview = focusedScreen === 3;
-      const avoidShiftX = isOverview ? -2.2 * smoothAvoid : -1.35 * smoothAvoid;
-      const avoidPullZ = isOverview ? -2.25 * smoothAvoid : -0.85 * smoothAvoid;
-      const targetX = (isOverview ? -mouse.x * 0.34 : (1 - focusedScreen) * 3.35 - mouse.x * 0.1) + avoidShiftX;
-      const targetY = isOverview ? mouse.y * 0.14 : -0.14 + mouse.y * 0.06;
-      const targetZ = (isOverview ? 0.0 : 2.65) + avoidPullZ;
+      const avoidShiftX = isOverview ? -2.2 * smoothAvoid : -1.2 * smoothAvoid;
+      const avoidPullZ = isOverview ? -2.25 * smoothAvoid : -1.25 * smoothAvoid;
+      const targetX = (isOverview ? -mouse.x * 0.34 : (1 - focusedScreen) * 3.35 - mouse.x * 0.06) + avoidShiftX;
+      const targetY = isOverview ? mouse.y * 0.14 : 0.04 + mouse.y * 0.04;
+      const targetZ = (isOverview ? 0.0 : 4.25) + avoidPullZ;
       const targetRotY = isOverview ? mouse.x * 0.04 : 0.0;
 
       galleryGroup.position.x += (targetX - galleryGroup.position.x) * 0.085;
@@ -592,8 +593,10 @@ export function createHelixGroup() {
   return {
     group,
     cards,
+    screens,
     setGalleryMode,
     setFocusedScreen,
+    getFocusedScreen: () => focusedScreen,
     getActiveProjectIndex: () => activeProjectIndex,
     update
   };

@@ -32,7 +32,16 @@ const galTitle = document.getElementById('gal-title');
 const galInfo = document.getElementById('gal-info');
 const galRole = document.getElementById('gal-role');
 const galSourceLink = document.getElementById('gal-source-link');
+const galInspectBtn = document.getElementById('gal-inspect-btn');
 const galThumbs = document.getElementById('gal-thumbs');
+
+const lightboxModal = document.getElementById('lightbox-modal');
+const lightboxImg = document.getElementById('lightbox-img');
+const lightboxCaption = document.getElementById('lightbox-caption');
+const lightboxPrevBtn = document.getElementById('lightbox-prev-btn');
+const lightboxNextBtn = document.getElementById('lightbox-next-btn');
+const lightboxCloseBtn = document.getElementById('lightbox-close-btn');
+let lightboxIndex = 0;
 
 const contactFrame = document.getElementById('contact-frame');
 const peekShopBtn = document.getElementById('peek-shop-btn');
@@ -256,11 +265,48 @@ window.addEventListener('mousemove', (e) => {
   mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
 });
 
+function resolveAssetUrl(src) {
+  return src && src.startsWith('/') ? `${import.meta.env.BASE_URL}${src.slice(1)}` : src;
+}
+
+function setActiveGalleryThumb(slot) {
+  galThumbs.querySelectorAll('.gal-thumb').forEach((el, idx) => {
+    el.classList.toggle('active', idx === slot);
+  });
+}
+
+function renderLightbox(slot) {
+  const proj = PROJECTS[helix.getActiveProjectIndex()];
+  if (!proj || !proj.screens.length) return;
+  const total = proj.screens.length;
+  lightboxIndex = ((slot % total) + total) % total;
+  const screen = proj.screens[lightboxIndex];
+  const rawImg = screen.img || proj.heroImg;
+  lightboxImg.src = resolveAssetUrl(rawImg);
+  lightboxImg.classList.toggle('svg-light-bg', rawImg.toLowerCase().endsWith('.svg'));
+  const titleText = screen.headingLines ? screen.headingLines.join(' ') : proj.title;
+  lightboxCaption.textContent = `${proj.title} // 0${lightboxIndex + 1} — ${titleText.toUpperCase()}`;
+}
+
+function openLightbox(slot) {
+  renderLightbox(slot);
+  lightboxModal.classList.remove('hidden');
+}
+
+function closeLightbox() {
+  lightboxModal.classList.add('hidden');
+}
+
 // Snap-one-per-scroll wheel handler (exact match to official description!)
 window.addEventListener(
   'wheel',
   (e) => {
-    if (inGallery || !menuOverlay.classList.contains('hidden') || !briefModal.classList.contains('hidden')) {
+    if (
+      inGallery ||
+      !lightboxModal.classList.contains('hidden') ||
+      !menuOverlay.classList.contains('hidden') ||
+      !briefModal.classList.contains('hidden')
+    ) {
       return;
     }
     const now = performance.now();
@@ -273,6 +319,12 @@ window.addEventListener(
 
 // Keyboard support (ArrowUp/Down, Escape, Enter)
 window.addEventListener('keydown', (e) => {
+  if (!lightboxModal.classList.contains('hidden')) {
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') renderLightbox(lightboxIndex - 1);
+    else if (e.key === 'ArrowRight') renderLightbox(lightboxIndex + 1);
+    return;
+  }
   if (!menuOverlay.classList.contains('hidden') || !briefModal.classList.contains('hidden')) {
     if (e.key === 'Escape') {
       menuOverlay.classList.add('hidden');
@@ -305,9 +357,27 @@ window.addEventListener('touchend', (e) => {
   }
 });
 
-// Canvas Click: Shockwave on Hero OR Open Portal on Helix
+// Canvas Click: Shockwave on Hero, Open Portal on Helix, or Focus/Inspect HD Screen in Gallery
 canvas.addEventListener('click', (e) => {
-  if (inGallery) return;
+  if (inGallery) {
+    const clickMouse = new THREE.Vector2(
+      (e.clientX / window.innerWidth) * 2 - 1,
+      -(e.clientY / window.innerHeight) * 2 + 1
+    );
+    raycaster.setFromCamera(clickMouse, camera);
+    const hits = raycaster.intersectObjects(helix.screens, false);
+    if (hits.length > 0) {
+      const slot = hits[0].object.userData.gallerySlot;
+      if (helix.getFocusedScreen() === slot) {
+        openLightbox(slot);
+      } else {
+        helix.setFocusedScreen(slot);
+        setActiveGalleryThumb(slot);
+        triggerGlitch(0.25);
+      }
+    }
+    return;
+  }
 
   if (targetState === 0) {
     hero.triggerShockwave();
@@ -332,6 +402,21 @@ canvas.addEventListener('click', (e) => {
     }
   }
 });
+
+if (galInspectBtn) {
+  galInspectBtn.addEventListener('click', () => {
+    const focused = helix.getFocusedScreen();
+    openLightbox(focused < 3 ? focused : 0);
+  });
+}
+if (lightboxPrevBtn) lightboxPrevBtn.addEventListener('click', () => renderLightbox(lightboxIndex - 1));
+if (lightboxNextBtn) lightboxNextBtn.addEventListener('click', () => renderLightbox(lightboxIndex + 1));
+if (lightboxCloseBtn) lightboxCloseBtn.addEventListener('click', closeLightbox);
+if (lightboxModal) {
+  lightboxModal.addEventListener('click', (e) => {
+    if (e.target === lightboxModal) closeLightbox();
+  });
+}
 
 // HUD & Menu Wiring
 brandBtn.addEventListener('click', () => setState(0));
@@ -586,6 +671,8 @@ function animate() {
   crtPass.uniforms.uGlitch.value = glitchTimer;
   crtPass.uniforms.uLightMode.value += ((isLightHelix ? 1.0 : 0.0) - crtPass.uniforms.uLightMode.value) * 0.09;
   crtPass.uniforms.uScanline.value += ((inGallery ? 0.048 : 0.1) - crtPass.uniforms.uScanline.value) * 0.1;
+  const targetGalleryFocus = inGallery ? (helix.getFocusedScreen() < 3 ? 1.0 : 0.45) : 0.0;
+  crtPass.uniforms.uGalleryFocus.value += (targetGalleryFocus - crtPass.uniforms.uGalleryFocus.value) * 0.1;
 
   // Stage Visibility & Smooth Particle Dispersion Transition
   const showHero = smoothState < 0.96 && !inGallery;

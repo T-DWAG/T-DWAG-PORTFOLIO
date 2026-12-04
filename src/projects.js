@@ -310,11 +310,16 @@ function drawImageContain(ctx, img, x, y, w, h, pad = 16, borderCol = 'rgba(6, 3
 }
 
 function paintScreenCanvas(canvas, project, screenIdx, img = null) {
-  const W = canvas.width;
-  const H = canvas.height;
+  const W = 1280;
+  const H = 800;
   const ctx = canvas.getContext('2d');
   const screen = project.screens[screenIdx % project.screens.length];
   const isLight = project.theme === 'light';
+
+  ctx.save();
+  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   ctx.fillStyle = project.bgHex;
   ctx.fillRect(0, 0, W, H);
@@ -331,11 +336,12 @@ function paintScreenCanvas(canvas, project, screenIdx, img = null) {
 
   // Distinct 3-screen curatorial rhythm so gallery screens are readable and never repetitive!
   if (screen.type === 'lineup' && img) {
-    // Screen 01: Full-width visual / architecture showcase with crisp minimal caption
-    drawImageContain(ctx, img, 64, 114, W - 128, H - 208, 18, isLight ? 'rgba(6, 33, 20, 0.16)' : 'rgba(56, 255, 116, 0.3)');
+    // Screen 01: Maximized visual / architecture showcase with crisp minimal caption
+    drawImageContain(ctx, img, 28, 28, W - 56, H - 96, 10, isLight ? 'rgba(6, 33, 20, 0.16)' : 'rgba(56, 255, 116, 0.3)');
     ctx.fillStyle = project.inkHex;
     ctx.font = '500 22px "JetBrains Mono", monospace';
-    ctx.fillText(`${screen.kicker || 'DIAGRAM'} — ${screen.headingLines.join(' ')}`, 64, H - 46);
+    ctx.fillText(`${screen.kicker || 'DIAGRAM'} — ${screen.headingLines.join(' ')}`, 32, H - 28);
+    ctx.restore();
     return;
   }
 
@@ -443,18 +449,22 @@ function paintScreenCanvas(canvas, project, screenIdx, img = null) {
     project.inkHex,
     screen.cta || 'EXPLORE'
   );
+  ctx.restore();
 }
 
 export function createProjectTexture(project, screenIdx = 1, onImageReady = null) {
   const canvas = document.createElement('canvas');
-  canvas.width = 1280;
-  canvas.height = 800;
+  canvas.width = 2048;
+  canvas.height = 1280;
 
   paintScreenCanvas(canvas, project, screenIdx, null);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
 
   const screen = project.screens[screenIdx % project.screens.length];
   const imgSrc = screen.img || project.heroImg;

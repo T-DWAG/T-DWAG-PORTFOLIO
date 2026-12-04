@@ -431,9 +431,15 @@ body.moss-open .gallery-bottom-bar {
   color: var(--ink-light);
 }
 
+.gal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 .gal-source-btn {
   display: inline-block;
-  margin-top: 10px;
   padding: 4px 10px;
   border: 1px solid rgba(56, 255, 116, 0.55);
   color: var(--glow);
@@ -443,6 +449,11 @@ body.moss-open .gallery-bottom-bar {
   letter-spacing: 0.08em;
   background: rgba(3, 16, 10, 0.72);
   transition: background 0.18s ease, color 0.18s ease;
+}
+
+.gal-inspect-btn {
+  border-color: rgba(214, 245, 225, 0.45);
+  color: var(--ink-light);
 }
 
 .gal-source-btn:hover {
@@ -886,6 +897,71 @@ body.moss-open .gallery-bottom-bar {
   font-size: 0.8rem;
   color: var(--glow);
   border: 1px solid rgba(56, 255, 116, 0.45);
+}
+
+/* HD Asset Inspection Lightbox (Zero CRT Distortion) */
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  background: rgba(2, 10, 6, 0.92);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.lightbox-shell {
+  width: min(1160px, 94vw);
+  max-height: 92vh;
+  border: 1px solid rgba(56, 255, 116, 0.42);
+  background: rgba(4, 16, 10, 0.97);
+  box-shadow: 0 0 48px rgba(56, 255, 116, 0.16);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.lightbox-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(214, 245, 225, 0.14);
+}
+
+.lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lightbox-stage {
+  flex: 1;
+  min-height: 0;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 78vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  border: 1px solid rgba(214, 245, 225, 0.18);
+  background: #04120b;
+}
+
+.lightbox-img.svg-light-bg {
+  background: #f5fbf8;
+  padding: 16px;
 }
 
 .toast {

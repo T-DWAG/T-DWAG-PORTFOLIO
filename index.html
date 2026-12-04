@@ -93,7 +93,10 @@
       <div class="gal-col gal-col-project">
         <div class="meta-label">PROJECT</div>
         <div id="gal-title" class="meta-project">EINO OBSERVABILITY</div>
-        <a id="gal-source-link" class="gal-source-btn" href="https://github.com/T-DWAG/agent-observability" target="_blank" rel="noreferrer">SOURCE ↗</a>
+        <div class="gal-actions">
+          <a id="gal-source-link" class="gal-source-btn" href="https://github.com/T-DWAG/agent-observability" target="_blank" rel="noreferrer">SOURCE ↗</a>
+          <button id="gal-inspect-btn" class="gal-source-btn gal-inspect-btn" type="button">INSPECT HD ⤢</button>
+        </div>
       </div>
 
       <div class="gal-col gal-col-info">
@@ -238,6 +241,23 @@
       </form>
       <div id="brief-sent" class="brief-sent hidden">
         SIGNAL RECEIVED // T-DWAG WILL REPLY WITHIN 24HRS
+      </div>
+    </div>
+  </div>
+
+  <!-- HD Asset Inspection Lightbox (Zero CRT Distortion) -->
+  <div id="lightbox-modal" class="lightbox-backdrop hidden" role="dialog" aria-modal="true" aria-label="HD Image Preview">
+    <div class="lightbox-shell">
+      <div class="lightbox-head">
+        <span id="lightbox-caption" class="modal-tag">INSPECT // 01</span>
+        <div class="lightbox-controls">
+          <button id="lightbox-prev-btn" class="chrome-btn" type="button">&lt; PREV</button>
+          <button id="lightbox-next-btn" class="chrome-btn" type="button">NEXT &gt;</button>
+          <button id="lightbox-close-btn" class="chrome-btn" type="button">&gt; CLOSE &lt;</button>
+        </div>
+      </div>
+      <div class="lightbox-stage">
+        <img id="lightbox-img" class="lightbox-img" alt="Project detail preview" />
       </div>
     </div>
   </div>

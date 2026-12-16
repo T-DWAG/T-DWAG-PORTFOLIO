@@ -261,50 +261,57 @@ body.light-hud .hud .chrome-btn:hover {
 /* Stage 1: Hero Typography */
 .hero-left {
   position: absolute;
-  left: 44px;
-  top: 50%;
-  transform: translateY(-50%);
+  left: 50%;
+  top: 63%;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
 }
 
 .hero-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.hero-subrow {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  font-size: 0.8rem;
+  letter-spacing: 0.22em;
+  color: var(--glow);
+  text-shadow: 0 0 10px rgba(56, 255, 116, 0.55);
+}
+
+.hero-right {
+  position: absolute;
+  left: 50%;
+  top: 72%;
+  transform: translateX(-50%);
+  width: min(720px, 90vw);
+  text-align: center;
+}
+
+.hero-tagline {
   font-family: var(--font-pixel);
-  font-size: clamp(1.45rem, 2.35vw, 2.15rem);
-  font-weight: 400;
-  letter-spacing: 0.05em;
-  line-height: 1.08;
+  font-size: clamp(0.95rem, 1.45vw, 1.3rem);
+  letter-spacing: 0.08em;
   color: var(--ink-light);
+  margin-bottom: 14px;
   text-shadow:
     -1px 0 rgba(56, 255, 116, 0.45),
     1px 0 rgba(34, 211, 238, 0.4);
 }
 
-.hero-subrow {
-  margin-top: 6px;
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
-  color: var(--glow);
-}
-
-.hero-right {
-  position: absolute;
-  right: 44px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: min(295px, 34vw);
-}
-
 .hero-bio {
   font-family: var(--font-pixel);
-  font-size: clamp(0.68rem, 0.92vw, 0.82rem);
-  line-height: 1.65;
-  letter-spacing: 0.03em;
-  color: var(--ink-light);
-  text-shadow:
-    -0.8px 0 rgba(56, 255, 116, 0.28),
-    0.8px 0 rgba(34, 211, 238, 0.25);
+  font-size: clamp(0.7rem, 0.9vw, 0.82rem);
+  line-height: 1.8;
+  letter-spacing: 0.08em;
+  color: rgba(214, 245, 225, 0.62);
 }
 
 .scroll-cue {
@@ -982,8 +989,8 @@ body.moss-open .gallery-bottom-bar {
 
 @media (max-width: 900px) {
   .hud { padding: 18px 20px; }
-  .hero-left { left: 20px; top: 88px; transform: none; }
-  .hero-right { right: 20px; left: 20px; top: auto; bottom: 56px; transform: none; width: auto; }
+  .hero-left { top: 60%; }
+  .hero-right { top: 68%; }
   .selected-work { left: 20px; top: 82px; transform: none; }
   .gallery-bottom-bar { left: 20px; right: 20px; bottom: 20px; grid-template-columns: 1fr; gap: 12px; }
   .mr-sub { display: none; }

@@ -84,31 +84,50 @@ export function createHeroGroup() {
     new THREE.Color(0x059669)  // emerald
   ];
 
-  const img = new Image();
-  img.crossOrigin = 'anonymous';
-  img.src = `${import.meta.env.BASE_URL}tdwag/portrait-voxel.png`;
-  img.onload = () => {
-    // True 1:1 sampling grid & world scale (zero vertical stretching!)
-    const gridW = 96;
-    const gridH = 96;
+  // T-DWAG wordmark rendered to an offscreen canvas, then sampled into extruded phosphor voxels
+  const buildWordmark = () => {
+    const gridW = 176;
+    const gridH = 40;
     const off = document.createElement('canvas');
     off.width = gridW;
     off.height = gridH;
     const ctx = off.getContext('2d');
     ctx.clearRect(0, 0, gridW, gridH);
-    ctx.drawImage(img, 0, 0, img.width, img.height, 0, 0, gridW, gridH);
+    ctx.fillStyle = '#fff';
+
+    // Hand-built 5x7 pixel glyphs so every letter (especially A) is unambiguous
+    const GLYPHS = {
+      T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+      '-': ['00000', '00000', '00000', '01110', '00000', '00000', '00000'],
+      D: ['11110', '10001', '10001', '10001', '10001', '10001', '11110'],
+      W: ['10001', '10001', '10001', '10101', '10101', '11011', '10001'],
+      A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+      G: ['01110', '10001', '10000', '10111', '10001', '10001', '01110']
+    };
+    const word = 'T-DWAG';
+    const u = 4;
+    const gap = 8;
+    const totalW = word.length * 5 * u + (word.length - 1) * gap;
+    const x0 = Math.round((gridW - totalW) / 2);
+    const y0 = Math.round((gridH - 7 * u) / 2);
+    [...word].forEach((ch, i) => {
+      const rows = GLYPHS[ch];
+      const gx = x0 + i * (5 * u + gap);
+      rows.forEach((row, ry) => {
+        [...row].forEach((bit, rx) => {
+          if (bit === '1') ctx.fillRect(gx + rx * u, y0 + ry * u, u, u);
+        });
+      });
+    });
     const data = ctx.getImageData(0, 0, gridW, gridH).data;
 
-    // Refined Sculptural Phosphor-Mint Ramp (avoids neon-green blowout, adds icy mint-white highlights)
-    const cDeep = new THREE.Color(0x071a10);
-    const cForest = new THREE.Color(0x114529);
-    const cSage = new THREE.Color(0x288c56);
+    const cDeep = new THREE.Color(0x114529);
+    const cSage = new THREE.Color(0x38ff74);
     const cMint = new THREE.Color(0x9ee8be);
     const cIvory = new THREE.Color(0xeefcf4);
 
-    const step = 0.06;
+    const step = 0.03;
     const built = [];
-
     const alphaAt = (x, y) => {
       if (x < 0 || x >= gridW || y < 0 || y >= gridH) return 0;
       return data[(y * gridW + x) * 4 + 3] / 255;
@@ -116,14 +135,8 @@ export function createHeroGroup() {
 
     for (let py = 0; py < gridH; py++) {
       for (let px = 0; px < gridW; px++) {
-        const idx = (py * gridW + px) * 4;
-        const a = data[idx + 3] / 255;
-        if (a < 0.22) continue;
-
-        const r = data[idx] / 255;
-        const g = data[idx + 1] / 255;
-        const b = data[idx + 2] / 255;
-        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const a = data[(py * gridW + px) * 4 + 3] / 255;
+        if (a < 0.45) continue;
 
         const nx = (px / (gridW - 1)) * 2 - 1;
         const ny = 1 - (py / (gridH - 1)) * 2;
@@ -132,79 +145,39 @@ export function createHeroGroup() {
         const h2 = Math.sin(px * 93.9898 + py * 67.345) * 28461.1234;
         const rand1 = (h1 - Math.floor(h1)) * 2 - 1;
         const rand2 = (h2 - Math.floor(h2)) * 2 - 1;
-        const hash01 = h2 - Math.floor(h2);
 
-        // Curved sculptural bust fade: keeps full head/hair/chest, tapers outer shoulders & bottom organically
-        const edgeY = -0.94 + nx * nx * 0.34;
-        const bottomArcFade = THREE.MathUtils.smoothstep(ny, edgeY, edgeY + 0.44);
-        const sideTaper = 1.0 - THREE.MathUtils.smoothstep(Math.abs(nx), 0.78, 0.99);
-        const shoulderZone = 1.0 - THREE.MathUtils.smoothstep(ny, -0.58, -0.30);
-        const bustFade = bottomArcFade * THREE.MathUtils.lerp(1.0, sideTaper, shoulderZone);
-        if (bustFade < 0.04) continue;
-        // Feathered voxel dissolution at the bottom edge so there is no hard horizontal cutoff line
-        if (bustFade < 0.52 && hash01 > Math.pow(bustFade / 0.52, 0.85)) continue;
-
-        // Calibrated face region & gentle white-shirt highlight compression so the face stays focal
-        const inFace = Math.abs(nx) < 0.34 && ny > -0.32 && ny < 0.48;
-        const inShirt = ny < -0.34 && Math.abs(nx) < 0.42 && lum > 0.52;
-        const adjLum = inShirt ? 0.52 + (lum - 0.52) * 0.42 : lum;
-        const liftedLum = inFace ? 0.10 + adjLum * 1.02 : 0.06 + adjLum * 0.98;
-        const boostedLum = Math.pow(THREE.MathUtils.clamp(liftedLum, 0, 1), 0.92);
-
-        const baseColor = new THREE.Color();
-        if (boostedLum < 0.22) {
-          baseColor.copy(cDeep).lerp(cForest, boostedLum / 0.22);
-        } else if (boostedLum < 0.5) {
-          baseColor.copy(cForest).lerp(cSage, (boostedLum - 0.22) / 0.28);
-        } else if (boostedLum < 0.78) {
-          baseColor.copy(cSage).lerp(cMint, (boostedLum - 0.5) / 0.28);
-        } else {
-          baseColor.copy(cMint).lerp(cIvory, (boostedLum - 0.78) / 0.22);
+        // Distance-to-edge (0 at rim .. 1 deep inside) gives a beveled, puffy extrusion
+        let inner = 1;
+        for (let r = 1; r <= 3; r++) {
+          if (
+            alphaAt(px - r, py) < 0.45 || alphaAt(px + r, py) < 0.45 ||
+            alphaAt(px, py - r) < 0.45 || alphaAt(px, py + r) < 0.45
+          ) {
+            inner = (r - 1) / 3;
+            break;
+          }
         }
 
-        // Cool teal/cyan edge rim separation derived from alpha silhouette on hair & shoulders
-        const minNeighborA = Math.min(
-          alphaAt(px - 2, py),
-          alphaAt(px + 2, py),
-          alphaAt(px, py - 2),
-          alphaAt(px, py + 2)
-        );
-        const silhouetteRim = THREE.MathUtils.clamp((a - minNeighborA) * 1.15, 0, 1);
-        if (silhouetteRim > 0.15 && ny > -0.58) {
-          baseColor.lerp(new THREE.Color(0x5eead4), silhouetteRim * 0.34 * bustFade);
-        }
+        // Vertical phosphor gradient + bright rim
+        const t = 1 - (py / (gridH - 1));
+        const baseColor = new THREE.Color().copy(cDeep).lerp(cSage, 0.35 + t * 0.65);
+        baseColor.lerp(cMint, (1 - inner) * 0.55);
+        baseColor.lerp(cIvory, Math.max(0, t - 0.7) * 0.9 * (1 - inner));
+        baseColor.multiplyScalar(0.82 + 0.18 * (rand2 * 0.5 + 0.5));
 
-        baseColor.multiplyScalar((0.06 + 0.94 * Math.pow(bustFade, 0.85)) * (0.78 + 0.22 * a));
-
-        // Calibrated 3D depth relief matching the portrait's head, curls, nose & shoulders
-        const headCenterY = 0.14;
-        const headRad = Math.max(0, 1.0 - (nx * nx * 2.1 + (ny - headCenterY) * (ny - headCenterY) * 1.65));
-        const noseRidge = Math.exp(-((nx * nx) * 42.0 + (ny - 0.04) * (ny - 0.04) * 18.0)) * 0.22;
-        const torsoRad = Math.max(0, 1.0 - (nx * nx * 1.05 + (ny + 0.82) * (ny + 0.82) * 1.45)) * 0.52;
-        const zDepth = Math.sqrt(headRad) * 0.96 + noseRidge + torsoRad + boostedLum * 0.16 - 0.38;
-
-        const halfSpan = gridW * step * 0.48;
-        const bx = nx * halfSpan;
-        const by = ny * halfSpan - 0.06;
-        // Center-out stagger (0..0.34) so face locks in slightly before outer curls & shoulders
-        const radialNorm = THREE.MathUtils.clamp(Math.hypot(nx, ny - 0.12) / 1.35, 0, 1);
+        const zDepth = inner * 0.03;
+        const bx = nx * gridW * step * 0.5;
+        const by = ny * gridH * step * 0.5;
+        const radialNorm = THREE.MathUtils.clamp(Math.abs(nx), 0, 1);
         const stagger = radialNorm * 0.22 + (rand1 * 0.5 + 0.5) * 0.12;
-        const baseScale = THREE.MathUtils.lerp(0.24, 1.0, Math.pow(bustFade, 0.65));
 
         built.push({
-          bx,
-          by,
-          bz: zDepth,
-          ox: 0,
-          oy: 0,
-          oz: 0,
-          vx: 0,
-          vy: 0,
-          vz: 0,
-          rx: rand1,
-          ry: rand2,
+          bx, by, bz: zDepth,
+          ox: 0, oy: 0, oz: 0,
+          vx: 0, vy: 0, vz: 0,
+          rx: rand1, ry: rand2,
           stagger,
-          baseScale,
+          baseScale: 1.0,
           energy: 0,
           baseColor,
           glitchCol: glitchPalette[Math.abs(Math.floor(h1)) % glitchPalette.length]
@@ -214,13 +187,13 @@ export function createHeroGroup() {
 
     voxels = built;
 
-    const boxGeo = new THREE.BoxGeometry(step * 0.92, step * 0.92, step * 1.85);
+    const boxGeo = new THREE.BoxGeometry(step * 0.92, step * 0.92, step * 1.6);
     const boxMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       roughness: 0.44,
       metalness: 0.16,
       emissive: new THREE.Color(0x04160c),
-      emissiveIntensity: 0.36
+      emissiveIntensity: 0.5
     });
 
     instanced = new THREE.InstancedMesh(boxGeo, boxMat, voxels.length);
@@ -235,6 +208,11 @@ export function createHeroGroup() {
     if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
     voxelPivot.add(instanced);
   };
+
+  const fontReady = document.fonts && document.fonts.load
+    ? document.fonts.load("44px 'PixelCore'", 'T-DWAG').catch(() => {})
+    : Promise.resolve();
+  fontReady.then(buildWordmark);
 
   // Sculptural 3-Point Studio Lighting on the 3D Voxel Bust
   const keyLight = new THREE.DirectionalLight(0xeefcf4, 2.2);
@@ -279,11 +257,11 @@ export function createHeroGroup() {
       ? THREE.MathUtils.clamp((assembleTime - assembleDelay) / ASSEMBLE_DURATION, 0, 1)
       : 0;
 
-    const targetRotY = mouse.x * 0.52;
-    const targetRotX = -mouse.y * 0.2;
+    const targetRotY = mouse.x * 0.14;
+    const targetRotX = -mouse.y * 0.05;
     voxelPivot.rotation.y += (targetRotY - voxelPivot.rotation.y) * 0.08;
     voxelPivot.rotation.x += (targetRotX - voxelPivot.rotation.x) * 0.08;
-    voxelPivot.position.y = Math.sin(time * 1.2) * 0.035;
+    voxelPivot.position.y = 0.42 + Math.sin(time * 1.2) * 0.01;
 
     const speed = Math.hypot(mouse.x - prevMouseX, mouse.y - prevMouseY);
     prevMouseX = mouse.x;
@@ -311,7 +289,7 @@ export function createHeroGroup() {
       const springK = 18.0 * dt;
       const damp = 0.78;
       const cosR = Math.cos(-voxelPivot.rotation.y);
-      const maxDisp = 0.44;
+      const maxDisp = 0.1;
 
       for (let i = 0; i < voxels.length; i++) {
         const v = voxels[i];
@@ -326,9 +304,9 @@ export function createHeroGroup() {
           if (d2 < 0.44) {
             const falloff = (1.0 - d2 / 0.44) * tp.power;
             impulse = Math.max(impulse, falloff);
-            v.vx += (dx * 0.75 + v.rx * 0.42) * falloff * 0.048;
-            v.vy += (dy * 0.65 + v.ry * 0.42) * falloff * 0.048;
-            v.vz += (0.45 + Math.abs(v.rx) * 0.55) * falloff * 0.075;
+            v.vx += (dx * 0.75 + v.rx * 0.42) * falloff * 0.012;
+            v.vy += (dy * 0.65 + v.ry * 0.42) * falloff * 0.012;
+            v.vz += (0.45 + Math.abs(v.rx) * 0.55) * falloff * 0.02;
           }
         }
 

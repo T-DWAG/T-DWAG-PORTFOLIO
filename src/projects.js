@@ -219,7 +219,7 @@ export const PROJECTS = [
         tiles: [
           { idx: '01', path: '/boot', title: '开机', desc: 'CRT 终端，敲 /login 才进门，ESC 可跳过' },
           { idx: '02', path: '/hero', title: '主视觉', desc: '体素 T-DWAG 悬在弯曲的球面网格上' },
-          { idx: '03', path: '/gallery', title: '螺旋 + 展厅', desc: '滚轮一格一页，点开逛四盏射灯的暗房' },
+          { idx: '03', path: '/gallery', title: '螺旋作品带', desc: '滚轮一格一页，点开就是暗房展厅' },
           { idx: '04', path: '/contact', title: 'MOSS + 唱片店', desc: '右上角绿灯常驻，点云里藏着四个入口' },
         ],
         route: '开机 → 站到主视觉前 → 滚进作品带挑一个项目 → 临走跟 MOSS 说句话。',

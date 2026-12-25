@@ -214,15 +214,16 @@ export const PROJECTS = [
         type: 'pf-overview',
         kicker: 'OVERVIEW // 01 — 参观动线',
         headingLines: ['Not a resume.', 'A place you can boot.'],
-        sub: '你现在看到的这个站：会开机的终端、螺旋作品带、暗房展厅和 MOSS。先看一条动线，后面三页各讲一个设计点。',
+        sub: '你现在看到的这个站：会开机的终端、螺旋作品带、暗房展厅和 MOSS。先看一条动线，后面四页各讲一个设计点。',
         img: '/tdwag/pf-overview.jpg',
         tiles: [
-          { idx: '01', path: '/boot', title: '开机', desc: 'CRT 终端，敲 /login 才进门，ESC 可跳过' },
-          { idx: '02', path: '/hero', title: '主视觉', desc: '体素 T-DWAG 悬在弯曲的球面网格上' },
-          { idx: '03', path: '/gallery', title: '螺旋作品带', desc: '滚轮一格一页，点开就是暗房展厅' },
-          { idx: '04', path: '/contact', title: 'MOSS + 唱片店', desc: '右上角绿灯常驻，点云里藏着四个入口' },
+          { idx: '01', path: '/boot', title: '开机', desc: 'CRT 终端，敲 /login 进门' },
+          { idx: '02', path: '/hero', title: '主视觉', desc: '体素字标 + 球面网格' },
+          { idx: '03', path: '/helix', title: '螺旋作品带', desc: '滚轮一格一页，目录常驻' },
+          { idx: '04', path: '/gallery', title: '暗房展厅', desc: '射灯、灯箱、长凳、倒影' },
+          { idx: '05', path: '/moss', title: 'MOSS + 唱片店', desc: '点云唱片店 + 常驻绿灯' },
         ],
-        route: '开机 → 站到主视觉前 → 滚进作品带挑一个项目 → 临走跟 MOSS 说句话。',
+        route: '开机 → 站到主视觉前 → 滚进作品带挑一个项目 → 走进暗房展厅 → 临走跟 MOSS 说句话。',
         footLabel: 'WALKTHROUGH >',
         foot: '单页静态站 · Vite + Three.js · 无前端框架 · 源码见 GitHub',
       },
@@ -243,9 +244,9 @@ export const PROJECTS = [
       },
       {
         type: 'pf-case',
-        kicker: '02 // HELIX & GALLERY — 作品带与展厅',
+        kicker: '02 // HELIX — 螺旋作品带',
         headingLines: ['Work hangs on a helix,', 'not in a card grid.'],
-        sub: '五个项目绕着一根三维螺旋排开，滚轮一格只走一页；点开任意一个，走进一间打四盏灯的暗房。',
+        sub: '五个项目绕着一根三维螺旋排开，滚轮一格只走一页，滚到哪一个，哪一个转到正面。',
         img: '/tdwag/pf-helix.jpg',
         value: '1 SCROLL = 1 PAGE',
         valueLabel: '滚轮一格只挪一页，作品挂在三维螺旋上。',
@@ -258,7 +259,22 @@ export const PROJECTS = [
       },
       {
         type: 'pf-case',
-        kicker: '03 // MOSS & CONTACT — 活人的收尾',
+        kicker: '03 // GALLERY — 暗房展厅',
+        headingLines: ['A dark room,', 'lights on the wall.'],
+        sub: '点进项目不是弹一张大图，是镜头推进一间暗房：射灯、带厚度的灯箱、两张长凳和地面的倒影，整间屋子都是实时 3D 画的。',
+        img: '/tdwag/pf-gallery.jpg',
+        value: 'LIGHTS OFF. WALL ON.',
+        valueLabel: '墙、灯、长凳、倒影全是代码搭的，没有贴图照片。',
+        spots: [
+          { x: 0.50, y: 0.255, title: '吊装射灯', desc: '轨道灯打下光柱，墙上光斑是 shader 算的。' },
+          { x: 0.665, y: 0.445, title: '带厚度的灯箱', desc: '屏是实体灯箱：机壳、玻璃斜光、地面倒影。' },
+          { x: 0.30, y: 0.71, title: '两张长凳', desc: '凳脚压着接触阴影，地面是反光水磨石。' },
+        ],
+        foot: '缩略图、INSPECT HD 和墙上灯箱是同一组页面——点哪张，镜头就推到哪张。',
+      },
+      {
+        type: 'pf-case',
+        kicker: '04 // MOSS & CONTACT — 活人的收尾',
         headingLines: ['Someone is home,', 'even at 3 a.m.'],
         sub: '右上角那盏小绿灯就是 MOSS，用命令行口吻说话；最后一屏不做表单，做成一家点云唱片店。',
         img: '/tdwag/pf-moss.jpg',
@@ -1194,11 +1210,13 @@ function paintPfOverview(ctx, project, screen, imgMap, W, H) {
 
   const topY = lastSub + 28;
   const tiles = screen.tiles || [];
-  const gap = 22;
+  const gap = 16;
   const tileW = (W - 136 - gap * Math.max(0, tiles.length - 1)) / Math.max(1, tiles.length);
   const tileH = Math.round(tileW / 1.6);
   const image = imgMap && screen.img ? imgMap[screen.img] : null;
-  const srcTiles = [[0, 0, 697, 434], [703, 0, 697, 434], [0, 440, 697, 434], [703, 440, 697, 434]];
+  const srcTiles = tiles.length === 5
+    ? [0, 1, 2, 3, 4].map((i) => [i * 281 + 2, 1, 276, 173])
+    : [[0, 0, 697, 434], [703, 0, 697, 434], [0, 440, 697, 434], [703, 440, 697, 434]];
 
   tiles.forEach((tile, i) => {
     const x = 68 + i * (tileW + gap);
@@ -1226,9 +1244,10 @@ function paintPfOverview(ctx, project, screen, imgMap, W, H) {
     ctx.fillText(tile.title, x, topY + tileH + 56);
 
     ctx.fillStyle = PF_MUTED;
-    ctx.font = '400 14px "JetBrains Mono", "Microsoft YaHei", monospace';
+    const descSize = tiles.length > 4 ? 13.5 : 14;
+    ctx.font = `400 ${descSize}px "JetBrains Mono", "Microsoft YaHei", monospace`;
     wrapCanvasText(ctx, tile.desc, tileW).slice(0, 3).forEach((line, li) => {
-      ctx.fillText(line, x, topY + tileH + 84 + li * 21);
+      ctx.fillText(line, x, topY + tileH + 84 + li * 20);
     });
   });
 

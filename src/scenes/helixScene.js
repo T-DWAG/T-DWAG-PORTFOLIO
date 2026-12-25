@@ -153,7 +153,8 @@ export function createHelixGroup() {
     const idx = slot % PROJECTS.length;
     const project = PROJECTS[idx];
     const screenSlot = slot < PROJECTS.length ? 1 : 2;
-    const { texture } = createProjectTexture(project, screenSlot);
+    // 螺旋卡片在屏幕上只有几百像素宽：用 1024×640，显存和首次上传量省 4 倍（灯箱/HD 仍用 2048×1280）
+    const { texture } = createProjectTexture(project, screenSlot, null, { width: 1024, height: 640 });
     const backTexture = createProjectBackTexture(project);
     const mat = new THREE.ShaderMaterial({
       side: THREE.DoubleSide,

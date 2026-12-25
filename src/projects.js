@@ -1542,10 +1542,10 @@ function paintScreenCanvas(canvas, project, screenIdx, img = null) {
   ctx.restore();
 }
 
-export function createProjectTexture(project, screenIdx = 1, onImageReady = null) {
+export function createProjectTexture(project, screenIdx = 1, onImageReady = null, opts = {}) {
   const canvas = document.createElement('canvas');
-  canvas.width = 2048;
-  canvas.height = 1280;
+  canvas.width = opts.width || 2048;
+  canvas.height = opts.height || 1280;
 
   const screen = project.screens[screenIdx % project.screens.length];
 

@@ -755,3 +755,30 @@ function animate() {
 }
 
 animate();
+
+// Warm-up: 在开机终端还盖着屏幕时，把螺旋场景偷偷渲染一帧到离屏 RenderTarget，
+// 让卡片 Shader 编译 + 纹理上传发生在 boot 阶段，首次切入 selected work 不再卡顿。
+function warmupHelix() {
+  const rt = new THREE.WebGLRenderTarget(64, 64);
+  const prev = { hero: hero.group.visible, helix: helix.group.visible, contact: contact.group.visible };
+  try {
+    hero.group.visible = false;
+    contact.group.visible = false;
+    helix.group.visible = true;
+    helix.group.position.set(0, 0, 0);
+    helix.group.scale.setScalar(1);
+    helix.update(0, mouse, 0, mossOpen);
+    renderer.setRenderTarget(rt);
+    renderer.compile(scene, camera);
+    renderer.render(scene, camera);
+  } catch (err) {
+    console.warn('[warmup] helix preload failed', err);
+  } finally {
+    renderer.setRenderTarget(null);
+    rt.dispose();
+    hero.group.visible = prev.hero;
+    helix.group.visible = prev.helix;
+    contact.group.visible = prev.contact;
+  }
+}
+setTimeout(warmupHelix, 350);

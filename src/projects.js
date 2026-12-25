@@ -219,7 +219,7 @@ export const PROJECTS = [
         tiles: [
           { idx: '01', path: '/boot', title: '开机', desc: 'CRT 终端，敲 /login 才进门，ESC 可跳过' },
           { idx: '02', path: '/hero', title: '主视觉', desc: '体素 T-DWAG 悬在弯曲的球面网格上' },
-          { idx: '03', path: '/gallery', title: '螺旋 + 展厅', desc: '滚轮一格一页，点开就是四盏射灯的暗房展厅' },
+          { idx: '03', path: '/gallery', title: '螺旋 + 展厅', desc: '滚轮一格一页，点开逛四盏射灯的暗房' },
           { idx: '04', path: '/contact', title: 'MOSS + 唱片店', desc: '右上角绿灯常驻，点云里藏着四个入口' },
         ],
         route: '开机 → 站到主视觉前 → 滚进作品带挑一个项目 → 临走跟 MOSS 说句话。',
@@ -1080,24 +1080,29 @@ function paintPfChrome(ctx, project, kicker, W, H) {
     ctx.stroke();
   }
 
-  ctx.fillStyle = PF_INK;
-  ctx.font = '500 26px "JetBrains Mono", monospace';
-  ctx.fillText(project.brandMark, 68, 74);
+  ctx.fillStyle = 'rgba(214, 245, 225, 0.016)';
+  for (let sy = 0; sy < H; sy += 4) {
+    ctx.fillRect(0, sy, W, 1);
+  }
 
   ctx.fillStyle = PF_INK;
-  ctx.globalAlpha = 0.72;
-  ctx.font = '500 17px "JetBrains Mono", monospace';
+  ctx.font = '600 24px "JetBrains Mono", "Microsoft YaHei", monospace';
+  ctx.fillText(project.brandMark, 68, 72);
+
+  ctx.fillStyle = PF_MUTED;
+  ctx.globalAlpha = 0.8;
+  ctx.font = '500 15px "JetBrains Mono", "Microsoft YaHei", monospace';
   ctx.textAlign = 'right';
   let nx = W - 68;
   [...(project.navItems || [])].reverse().forEach((item) => {
-    ctx.fillText(item, nx, 72);
-    nx -= ctx.measureText(item).width + 44;
+    ctx.fillText(item, nx, 70);
+    nx -= ctx.measureText(item).width + 40;
   });
   ctx.textAlign = 'left';
   ctx.globalAlpha = 1;
 
-  ctx.strokeStyle = 'rgba(56, 255, 116, 0.3)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(56, 255, 116, 0.24)';
+  ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(68, 96);
   ctx.lineTo(W - 68, 96);
@@ -1105,34 +1110,35 @@ function paintPfChrome(ctx, project, kicker, W, H) {
 
   if (kicker) {
     ctx.fillStyle = PF_ACCENT;
-    ctx.font = '500 20px "JetBrains Mono", monospace';
-    ctx.fillText(kicker, 68, 146);
+    ctx.font = '600 17px "JetBrains Mono", "Microsoft YaHei", monospace';
+    ctx.fillText(kicker, 68, 142);
   }
 }
 
+// 全站统一等宽字族：标题 / 正文 / 标注同一种字体，只靠字重与灰度区分层级
 function paintPfHeadline(ctx, project, screen, W, options = {}) {
-  const fontSize = options.titleSize || 46;
-  const lineStep = Math.round(fontSize * 1.07);
+  const fontSize = options.titleSize || 44;
+  const lineStep = Math.round(fontSize * 1.12);
   const top = options.top || 190;
-  const subSize = options.subSize || 18;
-  const subLead = options.subLead || 26;
+  const subSize = options.subSize || 16;
+  const subLead = options.subLead || 25;
 
   ctx.fillStyle = PF_INK;
-  ctx.font = `600 ${fontSize}px ${OCR_FONT_DISPLAY}`;
+  ctx.font = `600 ${fontSize}px "JetBrains Mono", "Microsoft YaHei", monospace`;
   const headingLines = screen.headingLines || [];
-  headingLines.forEach((line, i) => ctx.fillText(line, 68, top + i * lineStep));
+  headingLines.forEach((line, i) => ctx.fillText(String(line).toUpperCase(), 68, top + i * lineStep));
 
   const lastBaseline = top + Math.max(0, headingLines.length - 1) * lineStep;
-  const subBaseline = lastBaseline + fontSize * 0.36 + 28;
+  const subBaseline = lastBaseline + fontSize * 0.4 + 30;
 
   let subLines = [];
   if (screen.sub) {
-    ctx.font = `400 ${subSize}px ${OCR_FONT_SANS}`;
+    ctx.font = `400 ${subSize}px "JetBrains Mono", "Microsoft YaHei", monospace`;
     subLines = wrapCanvasText(ctx, screen.sub, W - 136);
   }
   if (subLines.length) {
     ctx.fillStyle = PF_MUTED;
-    ctx.font = `400 ${subSize}px ${OCR_FONT_SANS}`;
+    ctx.font = `400 ${subSize}px "JetBrains Mono", "Microsoft YaHei", monospace`;
     subLines.forEach((line, i) => ctx.fillText(line, 68, subBaseline + i * subLead));
     return subBaseline + (subLines.length - 1) * subLead;
   }
@@ -1140,33 +1146,40 @@ function paintPfHeadline(ctx, project, screen, W, options = {}) {
 }
 
 function paintPfFoot(ctx, screen, W) {
-  ctx.strokeStyle = 'rgba(56, 255, 116, 0.22)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(56, 255, 116, 0.18)';
+  ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(68, 758);
   ctx.lineTo(W - 68, 758);
   ctx.stroke();
 
+  ctx.fillStyle = 'rgba(56, 255, 116, 0.55)';
+  ctx.fillRect(68, 770, 4, 16);
+
   const label = screen.footLabel || 'SCREEN >';
-  ctx.font = `500 17px ${OCR_FONT_MONO}`;
+  ctx.font = '600 15px "JetBrains Mono", "Microsoft YaHei", monospace';
   ctx.fillStyle = PF_ACCENT;
-  ctx.fillText(label, 68, 782);
+  ctx.fillText(label, 84, 783);
   const prefixW = ctx.measureText(label).width + 14;
   ctx.fillStyle = PF_MUTED;
-  ctx.fillText(screen.foot || '', 68 + prefixW, 782);
+  ctx.font = '500 15px "JetBrains Mono", "Microsoft YaHei", monospace';
+  ctx.fillText(screen.foot || '', 84 + prefixW, 783);
 }
 
-function drawPfMarker(ctx, x, y, n, r = 15) {
+function drawPfMarker(ctx, x, y, n, r = 14) {
   ctx.beginPath();
-  ctx.arc(x, y, r + 3, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(4, 19, 11, 0.88)';
+  ctx.arc(x, y, r + 4, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(4, 19, 11, 0.86)';
   ctx.fill();
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fillStyle = PF_ACCENT;
+  ctx.fillStyle = 'rgba(4, 19, 11, 0.94)';
   ctx.fill();
-  ctx.fillStyle = '#04130b';
-  ctx.font = `700 ${Math.round(r * 1.25)}px "JetBrains Mono", monospace`;
+  ctx.strokeStyle = PF_ACCENT;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = PF_ACCENT;
+  ctx.font = `600 ${Math.round(r * 1.05)}px "JetBrains Mono", monospace`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(String(n), x, y + 1);
@@ -1177,9 +1190,9 @@ function drawPfMarker(ctx, x, y, n, r = 15) {
 // 总览：一条参观动线（开机 → 主视觉 → 展厅 → 唱片店）
 function paintPfOverview(ctx, project, screen, imgMap, W, H) {
   paintPfChrome(ctx, project, screen.kicker, W, H);
-  const lastSub = paintPfHeadline(ctx, project, screen, W, { titleSize: 44, top: 190, subSize: 18, subLead: 26 });
+  const lastSub = paintPfHeadline(ctx, project, screen, W, { titleSize: 44, top: 190, subSize: 16, subLead: 25 });
 
-  const topY = lastSub + 26;
+  const topY = lastSub + 28;
   const tiles = screen.tiles || [];
   const gap = 22;
   const tileW = (W - 136 - gap * Math.max(0, tiles.length - 1)) / Math.max(1, tiles.length);
@@ -1191,48 +1204,48 @@ function paintPfOverview(ctx, project, screen, imgMap, W, H) {
     const x = 68 + i * (tileW + gap);
     ctx.fillStyle = '#010805';
     ctx.fillRect(x, topY, tileW, tileH);
-    ctx.strokeStyle = 'rgba(56, 255, 116, 0.32)';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(x, topY, tileW, tileH);
+    ctx.strokeStyle = 'rgba(56, 255, 116, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, topY + 0.5, tileW - 1, tileH - 1);
     if (image && srcTiles[i]) {
       const [sx, sy, sw, sh] = srcTiles[i];
       ctx.drawImage(image, sx, sy, sw, sh, x + 1.5, topY + 1.5, tileW - 3, tileH - 3);
     }
     if (i < tiles.length - 1) {
-      ctx.fillStyle = PF_ACCENT;
-      ctx.font = '600 22px "JetBrains Mono", monospace';
-      ctx.fillText('›', x + tileW + gap / 2 - 5, topY + tileH / 2 + 7);
+      ctx.fillStyle = 'rgba(56, 255, 116, 0.6)';
+      ctx.font = '600 18px "JetBrains Mono", monospace';
+      ctx.fillText('›', x + tileW + gap / 2 - 4, topY + tileH / 2 + 6);
     }
 
     ctx.fillStyle = PF_ACCENT;
-    ctx.font = '600 15px "JetBrains Mono", monospace';
+    ctx.font = '600 14px "JetBrains Mono", monospace';
     ctx.fillText(`${tile.idx} ${tile.path}`, x, topY + tileH + 28);
 
     ctx.fillStyle = PF_INK;
-    ctx.font = `700 21px ${OCR_FONT_SANS}`;
+    ctx.font = '600 20px "JetBrains Mono", "Microsoft YaHei", monospace';
     ctx.fillText(tile.title, x, topY + tileH + 56);
 
     ctx.fillStyle = PF_MUTED;
-    ctx.font = `400 15px ${OCR_FONT_SANS}`;
+    ctx.font = '400 14px "JetBrains Mono", "Microsoft YaHei", monospace';
     wrapCanvasText(ctx, tile.desc, tileW).slice(0, 3).forEach((line, li) => {
-      ctx.fillText(line, x, topY + tileH + 84 + li * 22);
+      ctx.fillText(line, x, topY + tileH + 84 + li * 21);
     });
   });
 
-  ctx.strokeStyle = 'rgba(56, 255, 116, 0.2)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(56, 255, 116, 0.18)';
+  ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(68, 648);
-  ctx.lineTo(W - 68, 684);
+  ctx.lineTo(W - 68, 648);
   ctx.stroke();
 
-  ctx.font = `500 17px ${OCR_FONT_MONO}`;
+  ctx.font = '600 15px "JetBrains Mono", "Microsoft YaHei", monospace';
   ctx.fillStyle = PF_ACCENT;
-  ctx.fillText('ROUTE >', 68, 680);
+  ctx.fillText('ROUTE >', 68, 682);
   const prefixW = ctx.measureText('ROUTE >').width + 14;
   ctx.fillStyle = PF_INK;
-  ctx.font = `400 18px ${OCR_FONT_SANS}`;
-  ctx.fillText(screen.route || '', 68 + prefixW, 680);
+  ctx.font = '500 16px "JetBrains Mono", "Microsoft YaHei", monospace';
+  ctx.fillText(screen.route || '', 68 + prefixW, 682);
 
   paintPfFoot(ctx, screen, W);
 }
@@ -1240,9 +1253,9 @@ function paintPfOverview(ctx, project, screen, imgMap, W, H) {
 // 设计点单页：整张真实截图 + 图上编号标注，右侧是标注释义
 function paintPfCase(ctx, project, screen, imgMap, W, H) {
   paintPfChrome(ctx, project, screen.kicker, W, H);
-  const lastSub = paintPfHeadline(ctx, project, screen, W, { titleSize: 44, top: 190, subSize: 18, subLead: 26 });
+  const lastSub = paintPfHeadline(ctx, project, screen, W, { titleSize: 44, top: 190, subSize: 16, subLead: 25 });
 
-  const topY = lastSub + 20;
+  const topY = lastSub + 22;
   const bottomY = 742;
   const imgH = bottomY - topY;
   const imgW = Math.min(760, Math.round(imgH * 1.6));
@@ -1251,9 +1264,20 @@ function paintPfCase(ctx, project, screen, imgMap, W, H) {
 
   ctx.fillStyle = '#010805';
   ctx.fillRect(imgX, topY, imgW, imgH);
-  ctx.strokeStyle = 'rgba(56, 255, 116, 0.32)';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(imgX, topY, imgW, imgH);
+  ctx.strokeStyle = 'rgba(56, 255, 116, 0.28)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(imgX + 0.5, topY + 0.5, imgW - 1, imgH - 1);
+  // 四角刻线
+  ctx.strokeStyle = PF_ACCENT;
+  ctx.lineWidth = 2;
+  const cLen = 14;
+  [[imgX, topY, 1, 1], [imgX + imgW, topY, -1, 1], [imgX, topY + imgH, 1, -1], [imgX + imgW, topY + imgH, -1, -1]].forEach(([cx, cy, dx, dy]) => {
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * cLen, cy);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx, cy + dy * cLen);
+    ctx.stroke();
+  });
 
   if (image) {
     const iw = image.naturalWidth;
@@ -1274,22 +1298,22 @@ function paintPfCase(ctx, project, screen, imgMap, W, H) {
   let y = topY;
 
   ctx.fillStyle = PF_ACCENT;
-  ctx.font = `600 13px ${OCR_FONT_MONO}`;
+  ctx.font = '600 13px "JetBrains Mono", monospace';
   ctx.fillText('DESIGN NOTE', colX, y + 12);
 
   ctx.fillStyle = PF_ACCENT;
-  ctx.font = '700 36px "JetBrains Mono", monospace';
-  ctx.fillText(screen.value || '', colX - 2, y + 54);
+  ctx.font = '700 34px "JetBrains Mono", monospace';
+  ctx.fillText(String(screen.value || '').toUpperCase(), colX - 2, y + 54);
 
   ctx.fillStyle = PF_INK;
-  ctx.font = `700 19px ${OCR_FONT_SANS}`;
+  ctx.font = '600 18px "JetBrains Mono", "Microsoft YaHei", monospace';
   const labelLines = wrapCanvasText(ctx, screen.valueLabel || '', colW).slice(0, 2);
-  labelLines.forEach((line, li) => ctx.fillText(line, colX, y + 82 + li * 25));
+  labelLines.forEach((line, li) => ctx.fillText(line, colX, y + 84 + li * 25));
 
-  y += 82 + Math.max(1, labelLines.length) * 25 + 6;
+  y += 84 + Math.max(1, labelLines.length) * 25 + 4;
 
-  ctx.strokeStyle = 'rgba(56, 255, 116, 0.22)';
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(56, 255, 116, 0.2)';
+  ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(colX, y);
   ctx.lineTo(W - 68, y);
@@ -1297,22 +1321,22 @@ function paintPfCase(ctx, project, screen, imgMap, W, H) {
 
   y += 26;
   ctx.fillStyle = PF_ACCENT;
-  ctx.font = `600 15px ${OCR_FONT_MONO}`;
+  ctx.font = '600 14px "JetBrains Mono", "Microsoft YaHei", monospace';
   ctx.fillText('ON THE SCREEN // 图上标注', colX, y);
 
   y += 12;
   const spots = screen.spots || [];
   spots.slice(0, 3).forEach((spot, i) => {
     const rowTop = y;
-    drawPfMarker(ctx, colX + 12, rowTop + 12, i + 1, 11);
+    drawPfMarker(ctx, colX + 11, rowTop + 12, i + 1, 11);
 
     ctx.fillStyle = PF_INK;
-    ctx.font = `700 17px ${OCR_FONT_SANS}`;
+    ctx.font = '600 16px "JetBrains Mono", "Microsoft YaHei", monospace';
     ctx.fillText(spot.title || '', colX + 32, rowTop + 18);
 
     const lines = wrapCanvasText(ctx, spot.desc || '', colW - 32).slice(0, 2);
     ctx.fillStyle = PF_MUTED;
-    ctx.font = `400 14px ${OCR_FONT_SANS}`;
+    ctx.font = '400 14px "JetBrains Mono", "Microsoft YaHei", monospace';
     lines.forEach((line, li) => ctx.fillText(line, colX + 32, rowTop + 42 + li * 20));
 
     y = rowTop + 42 + Math.max(1, lines.length) * 20 + 12;

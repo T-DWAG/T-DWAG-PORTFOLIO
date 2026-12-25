@@ -212,17 +212,17 @@ export const PROJECTS = [
     screens: [
       {
         type: 'pf-overview',
-        kicker: 'OVERVIEW // 01 — 这个站现在长这样',
+        kicker: 'OVERVIEW // 01 — 参观动线',
         headingLines: ['Not a resume.', 'A place you can boot.'],
-        sub: '这就是你现在看到的 T-DWAG 个人站：一台会打字的终端、一条三维螺旋作品带、一间打光的暗房展厅，还有一个叫 MOSS 的 AI。一页看全貌，后面三页拆开讲取舍。',
+        sub: '你现在看到的这个站：会开机的终端、螺旋作品带、暗房展厅和 MOSS。先看一条动线，后面三页各讲一个设计点。',
         img: '/tdwag/pf-overview.jpg',
-        caption: '真实画面 · 左上 主视觉 ／ 右上 螺旋作品带 ／ 左下 MOSS 抽屉 ／ 右下 点云唱片店',
-        rows: [
-          { idx: '01', title: '开机', path: '/boot', desc: '打开先是一台 CRT 终端，敲 /login 才进门，或按 ESC 跳过。' },
-          { idx: '02', title: '主视觉 + 螺旋', path: '/hero', desc: '体素拼出的 T-DWAG 悬在弯曲网格上，往下滚进入螺旋作品带。' },
-          { idx: '03', title: '展厅', path: '/gallery', desc: '五个项目各是一间暗房，四块灯箱屏 + INSPECT HD。' },
-          { idx: '04', title: 'MOSS + 唱片店', path: '/contact', desc: '右上角绿灯随时能问；结尾不是表单，是一家点云唱片店。' },
+        tiles: [
+          { idx: '01', path: '/boot', title: '开机', desc: 'CRT 终端，敲 /login 才进门，ESC 可跳过' },
+          { idx: '02', path: '/hero', title: '主视觉', desc: '体素 T-DWAG 悬在弯曲的球面网格上' },
+          { idx: '03', path: '/gallery', title: '螺旋 + 展厅', desc: '滚轮一格一页，点开就是四盏射灯的暗房展厅' },
+          { idx: '04', path: '/contact', title: 'MOSS + 唱片店', desc: '右上角绿灯常驻，点云里藏着四个入口' },
         ],
+        route: '开机 → 站到主视觉前 → 滚进作品带挑一个项目 → 临走跟 MOSS 说句话。',
         footLabel: 'WALKTHROUGH >',
         foot: '单页静态站 · Vite + Three.js · 无前端框架 · 源码见 GitHub',
       },
@@ -230,70 +230,46 @@ export const PROJECTS = [
         type: 'pf-case',
         kicker: '01 // BOOT & HERO — 开机与主视觉',
         headingLines: ['Turn off the lights,', 'then turn them on.'],
-        sub: '进站第一眼不是作品，是一台黑底绿字的 CRT 终端。它一个字一个字打完，让你手敲 /login 再进去。',
+        sub: '进站第一眼不是作品，是一台黑底绿字的 CRT 终端：手敲 /login 才放行，不想等就按 ESC。',
         img: '/tdwag/pf-boot.jpg',
-        caption: '真实画面 · 上：开机终端（敲 /login 进入）／ 下：体素主视觉',
         value: 'BOOT → /LOGIN',
-        valueLabel: '先给一个「到场」的动作，再放作品',
-        notes: ['终端原文：welcome to t-dwag@blog.', '敲 /login 进门，或直接按 ESC 跳过', '主视觉：体素 T-DWAG + 球面经纬网格'],
-        pains: [
-          '首屏不直接摊作品，先让人「走进来」',
-          '动效再好看也要有出口，ESC 随时能跳过',
-          '像素字在小屏容易糊，字距按 1600 宽重调',
+        valueLabel: '先给一个「到场」的动作，再放作品。',
+        spots: [
+          { x: 0.53, y: 0.17, title: 'CRT 像素终端', desc: '黑底绿字逐字打出 /login 提示。' },
+          { x: 0.32, y: 0.39, title: '可跳过的仪式', desc: '不想等就按 ESC，动效永远留出口。' },
+          { x: 0.83, y: 0.58, title: '体素字标', desc: '绿色方块逐块点亮 T-DWAG。' },
         ],
-        steps: [
-          { name: 'CRT 开机', tool: '等宽像素字 + 扫描线', ok: false },
-          { name: '/login 口令', tool: '手敲回车才放行', ok: false },
-          { name: '体素字标', tool: '绿色方块逐块点亮', ok: false },
-          { name: '弯曲网格', tool: '球面经纬线做背景', ok: true },
-        ],
-        foot: '> welcome to t-dwag@blog.  type "/login" and press Enter to enter the site.',
+        foot: '读完这屏只记住一件事：这里要你自己走进去。',
       },
       {
         type: 'pf-case',
         kicker: '02 // HELIX & GALLERY — 作品带与展厅',
         headingLines: ['Work hangs on a helix,', 'not in a card grid.'],
-        sub: '五个项目绕着一根三维螺旋排开，滚轮一格只走一页；点开任意一个，走进一间只给你打四盏灯的暗房。',
+        sub: '五个项目绕着一根三维螺旋排开，滚轮一格只走一页；点开任意一个，走进一间打四盏灯的暗房。',
         img: '/tdwag/pf-helix.jpg',
-        caption: '真实画面 · 上：螺旋作品带 ／ 下：进入展厅后的四块灯箱屏',
         value: '1 SCROLL = 1 PAGE',
-        valueLabel: '滚轮一格一页，作品挂在三维螺旋上',
-        notes: ['左侧常驻 SELECTED WORK 目录，当前项亮绿点', '每块屏都是 2048×1280 实时绘制的纹理', '展厅底部：项目说明 + 指标 + 缩略图 + INSPECT HD'],
-        pains: [
-          '不用九宫格卡片墙，用纵深和透视制造「逛」的感觉',
-          '滚动做吸附，一次只停一页，不让读者滑丢',
-          '屏幕数量跟着项目真实页数走，墙上几块就点几块',
+        valueLabel: '滚轮一格只挪一页，作品挂在三维螺旋上。',
+        spots: [
+          { x: 0.09, y: 0.46, title: '常驻目录', desc: 'SELECTED WORK 左侧常驻，当前项目亮绿点。' },
+          { x: 0.80, y: 0.12, title: '当前项目屏', desc: '2048×1280 实时绘制，前后项目退场。' },
+          { x: 0.50, y: 0.605, title: '暗房展厅', desc: '四块射灯灯箱 + 缩略图 + INSPECT HD。' },
         ],
-        steps: [
-          { name: '滚轮吸附', tool: '一格一页，不滑飞', ok: false },
-          { name: '螺旋透视', tool: '前后项目自然退场', ok: false },
-          { name: '暗房展厅', tool: '四盏射灯 + 长凳', ok: false },
-          { name: 'INSPECT HD', tool: '灯箱看 2048 原图', ok: true },
-        ],
-        foot: 'SELECTED WORK · 05 个项目 · 每项 4 屏 · 墙 / 缩略图 / 灯箱共用同一页数',
+        foot: '墙上有几块屏，缩略图和灯箱里就是几张图——同一个页数。',
       },
       {
         type: 'pf-case',
         kicker: '03 // MOSS & CONTACT — 活人的收尾',
         headingLines: ['Someone is home,', 'even at 3 a.m.'],
-        sub: '右上角那盏小绿灯就是 MOSS。点开是终端抽屉，用命令行口吻说话，不会就直说不知道。最后一屏把「联系我」做成一家点云唱片店。',
+        sub: '右上角那盏小绿灯就是 MOSS，用命令行口吻说话；最后一屏不做表单，做成一家点云唱片店。',
         img: '/tdwag/pf-moss.jpg',
-        caption: '真实画面 · 主：点云唱片店 Contact ／ 右：MOSS 终端抽屉',
         value: 'MOSS // ONLINE',
-        valueLabel: '不弹客服窗，只留一盏常驻的小绿灯',
-        notes: ['提示符是 MOSS$ 和 you$，对话写成日志行', '快捷 chips：whoami · ls · 天气 · 你是真人吗', '问不到的内容，它会说不知道并指向对应页面'],
-        pains: [
-          '不装「您好有什么可以帮您」，用命令行口吻说话',
-          '不写滚动的合作宣言，一句话 + 四个入口收尾',
-          '整屏点云很吃性能，压到 24000 点刚好流畅',
+        valueLabel: '不弹客服窗，只留一盏常驻的小绿灯。',
+        spots: [
+          { x: 0.61, y: 0.40, title: '点云唱片店', desc: '24000 个点搭出的店，四个入口在中间。' },
+          { x: 0.86, y: 0.20, title: 'MOSS 抽屉', desc: '提示符 MOSS$ / you$，对话像日志行。' },
+          { x: 0.80, y: 0.875, title: '快捷 chips', desc: 'whoami · ls · 天气 · 你是真人吗。' },
         ],
-        steps: [
-          { name: '常驻绿点', tool: '右上角一直在线', ok: false },
-          { name: '终端抽屉', tool: '从侧边滑出对话', ok: false },
-          { name: '快捷 chips', tool: '一键问出好问题', ok: false },
-          { name: '点云唱片店', tool: '24000 点的结尾场景', ok: true },
-        ],
-        foot: "LET'S BUILD YOUR NEXT AI SYSTEM · CHENGDU · REPLY IN 24HRS",
+        foot: '不会就直说不知道——比装懂更像一个活人。',
       },
     ],
   },
@@ -1180,107 +1156,120 @@ function paintPfFoot(ctx, screen, W) {
   ctx.fillText(screen.foot || '', 68 + prefixW, 782);
 }
 
-function paintPfPanel(ctx, img, imgMap, screen, topY, panelH, panelX, panelW) {
-  ctx.fillStyle = 'rgba(56, 255, 116, 0.05)';
-  ctx.fillRect(panelX, topY, panelW, panelH);
-  ctx.strokeStyle = PF_BORDER;
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(panelX + 0.75, topY + 0.75, panelW - 1.5, panelH - 1.5);
+function drawPfMarker(ctx, x, y, n, r = 15) {
+  ctx.beginPath();
+  ctx.arc(x, y, r + 3, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(4, 19, 11, 0.88)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fillStyle = PF_ACCENT;
-  ctx.fillRect(panelX, topY, 6, panelH);
-
-  const imgX = panelX + 14;
-  const imgY = topY + 12;
-  const imgW = panelW - 28;
-  const capH = 30;
-  const imgH = panelH - 24 - capH;
-  const image = imgMap && img ? imgMap[img] : null;
-  ctx.fillStyle = '#010805';
-  ctx.fillRect(imgX, imgY, imgW, imgH);
-  ctx.strokeStyle = 'rgba(56, 255, 116, 0.24)';
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(imgX, imgY, imgW, imgH);
-  if (image) {
-    const pad = 6;
-    const iw = image.naturalWidth;
-    const ih = image.naturalHeight;
-    const scale = Math.min((imgW - pad * 2) / iw, (imgH - pad * 2) / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    ctx.drawImage(image, 0, 0, iw, ih, imgX + (imgW - dw) / 2, imgY + (imgH - dh) / 2, dw, dh);
-  }
-
-  ctx.fillStyle = PF_MUTED;
-  ctx.font = `500 14px ${OCR_FONT_MONO}`;
-  ctx.fillText(wrapCanvasText(ctx, screen.caption || '', imgW - 8)[0] || '', imgX + 4, topY + panelH - 12);
+  ctx.fill();
+  ctx.fillStyle = '#04130b';
+  ctx.font = `700 ${Math.round(r * 1.25)}px "JetBrains Mono", monospace`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(n), x, y + 1);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
 }
 
-// 总览：左侧四格真实画面，右侧四站导航
+// 总览：一条参观动线（开机 → 主视觉 → 展厅 → 唱片店）
 function paintPfOverview(ctx, project, screen, imgMap, W, H) {
   paintPfChrome(ctx, project, screen.kicker, W, H);
-  const lastSub = paintPfHeadline(ctx, project, screen, W, { titleSize: 46, top: 190, subSize: 18, subLead: 26 });
+  const lastSub = paintPfHeadline(ctx, project, screen, W, { titleSize: 44, top: 190, subSize: 18, subLead: 26 });
 
-  const topY = lastSub + 22;
-  const bottomY = 742;
-  const panelH = bottomY - topY;
-  const panelW = 600;
-  paintPfPanel(ctx, screen.img, imgMap, screen, topY, panelH, 68, panelW);
+  const topY = lastSub + 26;
+  const tiles = screen.tiles || [];
+  const gap = 22;
+  const tileW = (W - 136 - gap * Math.max(0, tiles.length - 1)) / Math.max(1, tiles.length);
+  const tileH = Math.round(tileW / 1.6);
+  const image = imgMap && screen.img ? imgMap[screen.img] : null;
+  const srcTiles = [[0, 0, 697, 434], [703, 0, 697, 434], [0, 440, 697, 434], [703, 440, 697, 434]];
 
-  const colX = 68 + panelW + 24;
-  const colW = W - 68 - colX;
-  ctx.fillStyle = PF_ACCENT;
-  ctx.font = `600 13px ${OCR_FONT_MONO}`;
-  ctx.fillText('THE SITE, IN FOUR STOPS', colX, topY + 12);
-
-  const rows = screen.rows || [];
-  const listTop = topY + 24;
-  const rowH = (bottomY - listTop) / Math.max(1, rows.length);
-  rows.forEach((row, i) => {
-    const y = listTop + i * rowH;
-    if (i > 0) {
-      ctx.strokeStyle = 'rgba(56, 255, 116, 0.16)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(colX, y);
-      ctx.lineTo(W - 68, y);
-      ctx.stroke();
+  tiles.forEach((tile, i) => {
+    const x = 68 + i * (tileW + gap);
+    ctx.fillStyle = '#010805';
+    ctx.fillRect(x, topY, tileW, tileH);
+    ctx.strokeStyle = 'rgba(56, 255, 116, 0.32)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(x, topY, tileW, tileH);
+    if (image && srcTiles[i]) {
+      const [sx, sy, sw, sh] = srcTiles[i];
+      ctx.drawImage(image, sx, sy, sw, sh, x + 1.5, topY + 1.5, tileW - 3, tileH - 3);
+    }
+    if (i < tiles.length - 1) {
+      ctx.fillStyle = PF_ACCENT;
+      ctx.font = '600 22px "JetBrains Mono", monospace';
+      ctx.fillText('›', x + tileW + gap / 2 - 5, topY + tileH / 2 + 7);
     }
 
     ctx.fillStyle = PF_ACCENT;
-    ctx.font = '600 20px "JetBrains Mono", monospace';
-    ctx.fillText(row.idx, colX, y + 38);
+    ctx.font = '600 15px "JetBrains Mono", monospace';
+    ctx.fillText(`${tile.idx} ${tile.path}`, x, topY + tileH + 28);
 
     ctx.fillStyle = PF_INK;
-    ctx.font = `700 23px ${OCR_FONT_SANS}`;
-    ctx.fillText(row.title, colX + 46, y + 38);
-    const titleW = ctx.measureText(row.title).width;
+    ctx.font = `700 21px ${OCR_FONT_SANS}`;
+    ctx.fillText(tile.title, x, topY + tileH + 56);
 
     ctx.fillStyle = PF_MUTED;
-    ctx.font = `500 14px ${OCR_FONT_MONO}`;
-    ctx.fillText(row.path || '', colX + 46 + titleW + 14, y + 36);
-
-    ctx.fillStyle = PF_MUTED;
-    ctx.font = `400 16px ${OCR_FONT_SANS}`;
-    wrapCanvasText(ctx, row.desc || '', colW - 46).slice(0, 2).forEach((line, li) => {
-      ctx.fillText(line, colX + 46, y + 66 + li * 22);
+    ctx.font = `400 15px ${OCR_FONT_SANS}`;
+    wrapCanvasText(ctx, tile.desc, tileW).slice(0, 3).forEach((line, li) => {
+      ctx.fillText(line, x, topY + tileH + 84 + li * 22);
     });
   });
+
+  ctx.strokeStyle = 'rgba(56, 255, 116, 0.2)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(68, 648);
+  ctx.lineTo(W - 68, 684);
+  ctx.stroke();
+
+  ctx.font = `500 17px ${OCR_FONT_MONO}`;
+  ctx.fillStyle = PF_ACCENT;
+  ctx.fillText('ROUTE >', 68, 680);
+  const prefixW = ctx.measureText('ROUTE >').width + 14;
+  ctx.fillStyle = PF_INK;
+  ctx.font = `400 18px ${OCR_FONT_SANS}`;
+  ctx.fillText(screen.route || '', 68 + prefixW, 680);
 
   paintPfFoot(ctx, screen, W);
 }
 
-// 设计点单页：左侧真实截图，右侧 设计一句话 / 取舍 / 看点
+// 设计点单页：整张真实截图 + 图上编号标注，右侧是标注释义
 function paintPfCase(ctx, project, screen, imgMap, W, H) {
   paintPfChrome(ctx, project, screen.kicker, W, H);
-  const lastSub = paintPfHeadline(ctx, project, screen, W, { titleSize: 46, top: 190, subSize: 18, subLead: 26 });
+  const lastSub = paintPfHeadline(ctx, project, screen, W, { titleSize: 44, top: 190, subSize: 18, subLead: 26 });
 
-  const topY = lastSub + 22;
+  const topY = lastSub + 20;
   const bottomY = 742;
-  const panelH = bottomY - topY;
-  const panelW = 600;
-  paintPfPanel(ctx, screen.img, imgMap, screen, topY, panelH, 68, panelW);
+  const imgH = bottomY - topY;
+  const imgW = Math.min(760, Math.round(imgH * 1.6));
+  const imgX = 68;
+  const image = imgMap && screen.img ? imgMap[screen.img] : null;
 
-  const colX = 68 + panelW + 24;
+  ctx.fillStyle = '#010805';
+  ctx.fillRect(imgX, topY, imgW, imgH);
+  ctx.strokeStyle = 'rgba(56, 255, 116, 0.32)';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(imgX, topY, imgW, imgH);
+
+  if (image) {
+    const iw = image.naturalWidth;
+    const ih = image.naturalHeight;
+    const scale = Math.min((imgW - 4) / iw, (imgH - 4) / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = imgX + (imgW - dw) / 2;
+    const dy = topY + (imgH - dh) / 2;
+    ctx.drawImage(image, 0, 0, iw, ih, dx, dy, dw, dh);
+    (screen.spots || []).forEach((spot, i) => {
+      drawPfMarker(ctx, dx + spot.x * dw, dy + spot.y * dh, i + 1);
+    });
+  }
+
+  const colX = imgX + imgW + 30;
   const colW = W - 68 - colX;
   let y = topY;
 
@@ -1289,81 +1278,44 @@ function paintPfCase(ctx, project, screen, imgMap, W, H) {
   ctx.fillText('DESIGN NOTE', colX, y + 12);
 
   ctx.fillStyle = PF_ACCENT;
-  ctx.font = '700 42px "JetBrains Mono", monospace';
-  ctx.fillText(screen.value || '', colX - 2, y + 58);
+  ctx.font = '700 36px "JetBrains Mono", monospace';
+  ctx.fillText(screen.value || '', colX - 2, y + 54);
 
   ctx.fillStyle = PF_INK;
-  ctx.font = `700 20px ${OCR_FONT_SANS}`;
-  ctx.fillText(wrapCanvasText(ctx, screen.valueLabel || '', colW)[0] || '', colX, y + 84);
+  ctx.font = `700 19px ${OCR_FONT_SANS}`;
+  const labelLines = wrapCanvasText(ctx, screen.valueLabel || '', colW).slice(0, 2);
+  labelLines.forEach((line, li) => ctx.fillText(line, colX, y + 82 + li * 25));
 
-  ctx.fillStyle = PF_MUTED;
-  ctx.font = `400 14px ${OCR_FONT_MONO}`;
-  let ny = y + 108;
-  (screen.notes || []).forEach((note) => {
-    ctx.fillText(wrapCanvasText(ctx, note, colW)[0] || '', colX, ny);
-    ny += 20;
-  });
+  y += 82 + Math.max(1, labelLines.length) * 25 + 6;
 
-  ctx.strokeStyle = 'rgba(56, 255, 116, 0.2)';
+  ctx.strokeStyle = 'rgba(56, 255, 116, 0.22)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(colX, ny + 2);
-  ctx.lineTo(W - 68, ny + 2);
+  ctx.moveTo(colX, y);
+  ctx.lineTo(W - 68, y);
   ctx.stroke();
 
-  y = ny + 2;
+  y += 26;
+  ctx.fillStyle = PF_ACCENT;
+  ctx.font = `600 15px ${OCR_FONT_MONO}`;
+  ctx.fillText('ON THE SCREEN // 图上标注', colX, y);
 
-  const sectionLabel = (text, yy) => {
-    ctx.fillStyle = PF_ACCENT;
-    ctx.font = `600 15px ${OCR_FONT_MONO}`;
-    ctx.fillText(text, colX, yy);
-  };
-
-  sectionLabel('TRADEOFF // 取舍', y + 24);
-  y += 42;
-  (screen.pains || []).forEach((pain) => {
-    ctx.fillStyle = PF_ACCENT;
-    ctx.font = '600 16px "JetBrains Mono", monospace';
-    ctx.fillText('×', colX + 2, y + 16);
-    ctx.fillStyle = PF_INK;
-    ctx.font = `400 17px ${OCR_FONT_SANS}`;
-    wrapCanvasText(ctx, pain, colW - 26).forEach((line) => {
-      ctx.fillText(line, colX + 24, y + 16);
-      y += 23;
-    });
-    y += 3;
-  });
-
-  y += 6;
-  sectionLabel('DETAILS // 看点', y + 14);
-  y += 24;
-
-  const steps = screen.steps || [];
-  const colGap = 12;
-  const rowGap = 6;
-  const boxW = (colW - colGap) / 2;
-  const boxH = 46;
-  steps.slice(0, 4).forEach((step, i) => {
-    const bx = colX + (i % 2) * (boxW + colGap);
-    const by = y + Math.floor(i / 2) * (boxH + rowGap);
-
-    ctx.fillStyle = step.ok ? 'rgba(56, 255, 116, 0.16)' : 'rgba(214, 245, 225, 0.04)';
-    ctx.fillRect(bx, by, boxW, boxH);
-    ctx.strokeStyle = step.ok ? PF_ACCENT : 'rgba(56, 255, 116, 0.3)';
-    ctx.lineWidth = step.ok ? 2 : 1.5;
-    ctx.strokeRect(bx + 0.75, by + 0.75, boxW - 1.5, boxH - 1.5);
-
-    ctx.fillStyle = PF_ACCENT;
-    ctx.font = '500 12px "JetBrains Mono", monospace';
-    ctx.fillText(`0${i + 1}`, bx + 10, by + 19);
+  y += 12;
+  const spots = screen.spots || [];
+  spots.slice(0, 3).forEach((spot, i) => {
+    const rowTop = y;
+    drawPfMarker(ctx, colX + 12, rowTop + 12, i + 1, 11);
 
     ctx.fillStyle = PF_INK;
-    ctx.font = `700 15px ${OCR_FONT_SANS}`;
-    ctx.fillText(wrapCanvasText(ctx, step.name, boxW - 48)[0] || '', bx + 34, by + 20);
+    ctx.font = `700 17px ${OCR_FONT_SANS}`;
+    ctx.fillText(spot.title || '', colX + 32, rowTop + 18);
 
-    ctx.fillStyle = step.ok ? PF_ACCENT : PF_MUTED;
-    ctx.font = `500 12px ${OCR_FONT_MONO}`;
-    ctx.fillText(wrapCanvasText(ctx, step.tool, boxW - 20)[0] || '', bx + 10, by + 38);
+    const lines = wrapCanvasText(ctx, spot.desc || '', colW - 32).slice(0, 2);
+    ctx.fillStyle = PF_MUTED;
+    ctx.font = `400 14px ${OCR_FONT_SANS}`;
+    lines.forEach((line, li) => ctx.fillText(line, colX + 32, rowTop + 42 + li * 20));
+
+    y = rowTop + 42 + Math.max(1, lines.length) * 20 + 12;
   });
 
   paintPfFoot(ctx, screen, W);

@@ -484,6 +484,36 @@ body.moss-open .gallery-bottom-bar {
   color: rgba(214, 245, 225, 0.88);
 }
 
+.gal-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.gal-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border: 1px solid rgba(56, 255, 116, 0.42);
+  background: rgba(3, 16, 10, 0.72);
+}
+
+.gm-value {
+  font-family: var(--font-pixel);
+  font-size: 0.84rem;
+  letter-spacing: 0.04em;
+  color: var(--glow);
+}
+
+.gm-label {
+  font-family: var(--font-pixel);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+  color: rgba(214, 245, 225, 0.74);
+}
+
 .gallery-thumbs {
   display: flex;
   gap: 8px;

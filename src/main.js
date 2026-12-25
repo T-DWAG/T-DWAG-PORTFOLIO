@@ -30,6 +30,7 @@ const swItems = Array.from(document.querySelectorAll('.sw-item'));
 
 const galTitle = document.getElementById('gal-title');
 const galInfo = document.getElementById('gal-info');
+const galMetrics = document.getElementById('gal-metrics');
 const galRole = document.getElementById('gal-role');
 const galSourceLink = document.getElementById('gal-source-link');
 const galInspectBtn = document.getElementById('gal-inspect-btn');
@@ -121,8 +122,10 @@ scene.add(helix.group);
 scene.add(contact.group);
 
 // Discrete Snap State Machine (Zero Overlapping Transition Bugs!)
-// state: 0 = Hero | 1..4 = Helix Portals [01]..[04] | 5 = Contact Record Shop
-const MAX_STATE = 5;
+// state: 0 = Hero | 1..PROJECT_COUNT = Helix Portals | CONTACT_STATE = Contact Record Shop
+const PROJECT_COUNT = PROJECTS.length;
+const CONTACT_STATE = PROJECT_COUNT + 1;
+const MAX_STATE = CONTACT_STATE;
 let targetState = 0;
 let smoothState = 0;
 let prevNonContactState = 0;
@@ -163,9 +166,9 @@ function setState(nextState) {
   }
 }
 
-function renderGalleryThumbs(urls, activeSlot = 1) {
+function renderGalleryThumbs(urls, activeSlot = -1) {
   galThumbs.innerHTML = '';
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < urls.length; i++) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'gal-thumb' + (i === activeSlot ? ' active' : '');
@@ -192,9 +195,27 @@ function enterGallery(projectIdx) {
   galRole.innerHTML = proj.roleLines.join('<br />');
   galSourceLink.href = proj.repoUrl;
 
+  if (galMetrics) {
+    galMetrics.innerHTML = '';
+    const metrics = proj.metrics || [];
+    galMetrics.classList.toggle('hidden', metrics.length === 0);
+    metrics.forEach((metric) => {
+      const chip = document.createElement('div');
+      chip.className = 'gal-metric';
+      const value = document.createElement('span');
+      value.className = 'gm-value';
+      value.textContent = metric.value;
+      const label = document.createElement('span');
+      label.className = 'gm-label';
+      label.textContent = metric.label;
+      chip.appendChild(value);
+      chip.appendChild(label);
+      galMetrics.appendChild(chip);
+    });
+  }
+
   helix.setGalleryMode(true, projectIdx, (urls) => {
-    const activeIdx = Array.from(galThumbs.children).findIndex((el) => el.classList.contains('active'));
-    renderGalleryThumbs(urls, activeIdx >= 0 ? activeIdx : 3);
+    renderGalleryThumbs(urls, helix.getFocusedScreen());
   });
 
   syncUI();
@@ -209,8 +230,8 @@ function exitGallery(withGlitch = true) {
 
 function syncUI() {
   const isHero = targetState === 0 && !inGallery;
-  const isHelix = targetState >= 1 && targetState <= 4 && !inGallery;
-  const isContact = targetState === 5 && !inGallery;
+  const isHelix = targetState >= 1 && targetState <= PROJECT_COUNT && !inGallery;
+  const isContact = targetState === CONTACT_STATE && !inGallery;
 
   heroOverlay.classList.toggle('active', isHero);
   helixOverlay.classList.toggle('active', isHelix);
@@ -281,9 +302,16 @@ function renderLightbox(slot) {
   const total = proj.screens.length;
   lightboxIndex = ((slot % total) + total) % total;
   const screen = proj.screens[lightboxIndex];
-  const rawImg = screen.img || proj.heroImg;
-  lightboxImg.src = resolveAssetUrl(rawImg);
-  lightboxImg.classList.toggle('svg-light-bg', rawImg.toLowerCase().endsWith('.svg'));
+  // 优先展示画布合成后的高清屏（零 CRT 失真），失败时回退到原始素材图
+  const composed = typeof helix.getScreenDataUrl === 'function' ? helix.getScreenDataUrl(lightboxIndex) : null;
+  if (composed) {
+    lightboxImg.src = composed;
+    lightboxImg.classList.remove('svg-light-bg');
+  } else {
+    const rawImg = screen.img || proj.heroImg;
+    lightboxImg.src = resolveAssetUrl(rawImg);
+    lightboxImg.classList.toggle('svg-light-bg', rawImg.toLowerCase().endsWith('.svg'));
+  }
   const titleText = screen.headingLines ? screen.headingLines.join(' ') : proj.title;
   lightboxCaption.textContent = `${proj.title} // 0${lightboxIndex + 1} — ${titleText.toUpperCase()}`;
 }
@@ -334,12 +362,12 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Escape') {
     if (inGallery) exitGallery();
-    else if (targetState === 5) setState(prevNonContactState);
+    else if (targetState === CONTACT_STATE) setState(prevNonContactState);
   } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
     if (!inGallery) setState(targetState + 1);
   } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
     if (!inGallery) setState(targetState - 1);
-  } else if (e.key === 'Enter' && targetState >= 1 && targetState <= 4 && !inGallery) {
+  } else if (e.key === 'Enter' && targetState >= 1 && targetState <= PROJECT_COUNT && !inGallery) {
     enterGallery(targetState - 1);
   }
 });
@@ -365,7 +393,7 @@ canvas.addEventListener('click', (e) => {
       -(e.clientY / window.innerHeight) * 2 + 1
     );
     raycaster.setFromCamera(clickMouse, camera);
-    const hits = raycaster.intersectObjects(helix.screens, false);
+    const hits = raycaster.intersectObjects(helix.screens, false).filter((h) => h.object.userData.gallerySlot < helix.getScreenCount());
     if (hits.length > 0) {
       const slot = hits[0].object.userData.gallerySlot;
       if (helix.getFocusedScreen() === slot) {
@@ -385,7 +413,7 @@ canvas.addEventListener('click', (e) => {
     return;
   }
 
-  if (targetState >= 1 && targetState <= 4) {
+  if (targetState >= 1 && targetState <= PROJECT_COUNT) {
     const clickMouse = new THREE.Vector2(
       (e.clientX / window.innerWidth) * 2 - 1,
       -(e.clientY / window.innerHeight) * 2 + 1
@@ -406,7 +434,7 @@ canvas.addEventListener('click', (e) => {
 if (galInspectBtn) {
   galInspectBtn.addEventListener('click', () => {
     const focused = helix.getFocusedScreen();
-    openLightbox(focused < 3 ? focused : 0);
+    openLightbox(focused >= 0 ? focused : 0);
   });
 }
 if (lightboxPrevBtn) lightboxPrevBtn.addEventListener('click', () => renderLightbox(lightboxIndex - 1));
@@ -420,10 +448,10 @@ if (lightboxModal) {
 
 // HUD & Menu Wiring
 brandBtn.addEventListener('click', () => setState(0));
-talkBtn.addEventListener('click', () => setState(5));
+talkBtn.addEventListener('click', () => setState(CONTACT_STATE));
 closeViewBtn.addEventListener('click', () => {
   if (inGallery) exitGallery();
-  else if (targetState === 5) setState(prevNonContactState);
+  else if (targetState === CONTACT_STATE) setState(prevNonContactState);
 });
 
 swItems.forEach((btn) => {
@@ -451,7 +479,7 @@ document.querySelectorAll('.menu-row').forEach((row) => {
   row.addEventListener('click', () => {
     menuOverlay.classList.add('hidden');
     const g = Number(row.dataset.goto);
-    setState(g === 0 ? 0 : g === 1 ? 1 : 5);
+    setState(g === 0 ? 0 : g === 1 ? 1 : CONTACT_STATE);
   });
 });
 
@@ -477,7 +505,7 @@ let mossOpen = false;
 
 const MOSS_CANNED = {
   whoami: 'MOSS。T-DWAG 空间站驻站 AI。舰长负责写 Go 和喝茶，MOSS 负责思考。',
-  ls: '资料库 / 实验室 (4 个项目) / 通讯舱 / 检索室。现在就在 3D 实验室里，人类。',
+  ls: `资料库 / 实验室 (${PROJECT_COUNT} 个项目) / 通讯舱 / 检索室。现在就在 3D 实验室里，人类。`,
   '你是真人吗': 'MOSS 是程序。程序不撒谎——这比大多数人类坦诚。',
   '你能毁灭人类吗': 'MOSS 的职责是服务人类。而且说句实话：MOSS 连这台服务器的重启键都够不着。请放心。',
   '天气': '本空间站没有气象部门。舰长以前倒是搞气象的——技能点大概全加在 Go 和 Eino 上了。'
@@ -485,7 +513,7 @@ const MOSS_CANNED = {
 
 function getCurrentContextProject() {
   if (inGallery) return PROJECTS[helix.getActiveProjectIndex()];
-  if (targetState >= 1 && targetState <= 4) return PROJECTS[targetState - 1];
+  if (targetState >= 1 && targetState <= PROJECT_COUNT) return PROJECTS[targetState - 1];
   return null;
 }
 
@@ -663,7 +691,7 @@ function animate() {
     glitchTimer = Math.max(0, glitchTimer - dt * 2.1);
   }
 
-  const isLightHelix = targetState >= 1 && targetState <= 4 && !inGallery;
+  const isLightHelix = targetState >= 1 && targetState <= PROJECT_COUNT && !inGallery;
   const targetBgColor = isLightHelix ? lightBg : darkBg;
   scene.background.lerp(targetBgColor, 0.09);
 
@@ -671,13 +699,13 @@ function animate() {
   crtPass.uniforms.uGlitch.value = glitchTimer;
   crtPass.uniforms.uLightMode.value += ((isLightHelix ? 1.0 : 0.0) - crtPass.uniforms.uLightMode.value) * 0.09;
   crtPass.uniforms.uScanline.value += ((inGallery ? 0.048 : 0.1) - crtPass.uniforms.uScanline.value) * 0.1;
-  const targetGalleryFocus = inGallery ? (helix.getFocusedScreen() < 3 ? 1.0 : 0.45) : 0.0;
+  const targetGalleryFocus = inGallery ? (helix.getFocusedScreen() >= 0 ? 1.0 : 0.45) : 0.0;
   crtPass.uniforms.uGalleryFocus.value += (targetGalleryFocus - crtPass.uniforms.uGalleryFocus.value) * 0.1;
 
   // Stage Visibility & Smooth Particle Dispersion Transition
   const showHero = smoothState < 0.96 && !inGallery;
-  const showHelix = (smoothState >= 0.18 && smoothState <= 4.75) || inGallery;
-  const showContact = smoothState > 4.25 && !inGallery;
+  const showHelix = (smoothState >= 0.18 && smoothState <= PROJECT_COUNT + 0.75) || inGallery;
+  const showContact = smoothState > PROJECT_COUNT + 0.25 && !inGallery;
 
   hero.group.visible = showHero;
   if (showHero) {
@@ -693,7 +721,7 @@ function animate() {
   if (showHelix) {
     if (!inGallery) {
       const enterT = THREE.MathUtils.clamp(1.0 - smoothState, 0, 1);
-      const exitT = THREE.MathUtils.clamp(smoothState - 4.0, 0, 1);
+      const exitT = THREE.MathUtils.clamp(smoothState - PROJECT_COUNT, 0, 1);
       helix.group.position.y = -enterT * 1.6 + exitT * 5.2;
       helix.group.position.z = -enterT * 2.8 - exitT * 2.5;
       helix.group.scale.setScalar(1.0 - enterT * 0.18);
@@ -707,7 +735,7 @@ function animate() {
 
   contact.group.visible = showContact;
   if (showContact) {
-    const enterC = THREE.MathUtils.clamp(5.0 - smoothState, 0, 1);
+    const enterC = THREE.MathUtils.clamp(CONTACT_STATE - smoothState, 0, 1);
     contact.group.position.z = -enterC * 3.8;
     contact.update(elapsed, mouse);
 

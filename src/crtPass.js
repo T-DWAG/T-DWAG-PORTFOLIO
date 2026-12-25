@@ -45,7 +45,9 @@ export const CRTShader = {
         return;
       }
 
-      vec2 uv = barrelDistort(vUv, uDistortion * mix(1.0, 0.25, uGalleryFocus));
+      float focusClean = smoothstep(0.45, 0.96, uGalleryFocus);
+      float overviewMix = clamp(uGalleryFocus / 0.45, 0.0, 1.0);
+      vec2 uv = barrelDistort(vUv, uDistortion * mix(1.0, 0.25, overviewMix) * (1.0 - focusClean));
 
       // VHS horizontal tracking tear ONLY during active transitions (zero idle edge jitter!)
       if (uGlitch > 0.04) {
@@ -61,26 +63,27 @@ export const CRTShader = {
         return;
       }
 
-      // Refined radial RGB chromatic aberration (clean center, sharply reduced when inspecting gallery art)
+      // Refined radial RGB chromatic aberration (clean center, zeroed during single-screen reading)
       vec2 fromCenter = uv - 0.5;
       float edgeDist = length(fromCenter);
       float shift = (0.0011 + edgeDist * 0.0024 + uGlitch * 0.006)
         * mix(1.0, 0.55, uLightMode)
-        * mix(1.0, 0.10, uGalleryFocus);
+        * mix(1.0, 0.10, uGalleryFocus)
+        * (1.0 - focusClean);
 
       float r = texture2D(tDiffuse, vec2(uv.x + shift, uv.y)).r;
       float g = texture2D(tDiffuse, uv).g;
       float b = texture2D(tDiffuse, vec2(uv.x - shift, uv.y)).b;
       vec3 col = vec3(r, g, b);
 
-      // Fine CRT horizontal scanlines (minimized during gallery inspection so small text stays crisp)
+      // Fine CRT horizontal scanlines (faded out during single-screen reading so text stays razor-sharp)
       float scan = sin(uv.y * 880.0 + uTime * 1.5) * 0.5 + 0.5;
-      float scanStrength = mix(uScanline, uScanline * 0.42, uLightMode) * mix(1.0, 0.22, uGalleryFocus);
+      float scanStrength = mix(uScanline, uScanline * 0.42, uLightMode) * mix(1.0, 0.22, uGalleryFocus) * (1.0 - focusClean);
       col *= 1.0 - scanStrength * (1.0 - scan);
 
       // Subtle film grain
       float grain = (hash(uv * vec2(640.0, 360.0) + fract(uTime)) - 0.5)
-        * (0.022 * mix(1.0, 0.25, uGalleryFocus) + uGlitch * 0.075);
+        * (0.022 * mix(1.0, 0.25, uGalleryFocus) * (1.0 - focusClean) + uGlitch * 0.075);
       col += grain;
 
       // Occasional crisp 1px white horizontal micro-glitch dashes (suppressed during gallery inspection)

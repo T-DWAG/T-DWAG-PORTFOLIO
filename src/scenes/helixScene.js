@@ -29,7 +29,8 @@ function createBackgroundCodeWallTexture() {
     'PORTAL_HELIX // SNAP_ONE_PER_SCROLL // THREE.WEBGLRENDERER',
     '[03] REMOTE PARCEL GIS // YOLO INSTANCE SEGMENTATION',
     'T-DWAG // CHENGDU // THE LAST MILE OF AI IS ENGINEERING',
-    '[04] T-DWAG BLOG & MOSS // POSTGRESQL 16 + PGVECTOR + EINO',
+    '[04] T-DWAG PORTFOLIO // CRT BOOT + HELIX + GALLERY + MOSS',
+    '[05] AGRI-OCR PIPELINE // VLM CROP + PIEXIF + ZHANG-SUEN TLS',
     'POINT_CLOUD_LOUNGE // LIDAR_DEPTH_FIELD // 24000_PTS'
   ];
 
@@ -146,7 +147,7 @@ export function createHelixGroup() {
   // 8 Floating 3D Project Portals with #1 Jelly-Bend Shader & #5 Focus-to-Mute
   const cards = [];
   const cardGeo = createCurvedScreenGeo(3.25, 2.05, 0.15);
-  const SPIRAL_SLOTS = 8;
+  const SPIRAL_SLOTS = PROJECTS.length * 2;
 
   for (let slot = 0; slot < SPIRAL_SLOTS; slot++) {
     const idx = slot % PROJECTS.length;
@@ -418,40 +419,40 @@ export function createHelixGroup() {
   });
 
   const screenGeo = createCurvedScreenGeo(3.05, 1.9, 0.0);
-  const screenPositions = [
-    { x: -3.35, z: -2.88, ry: 0.0 },
-    { x: 0.0, z: -2.88, ry: 0.0 },
-    { x: 3.35, z: -2.88, ry: 0.0 }
-  ];
+  const MAX_SLOTS = Math.max(3, ...PROJECTS.map((p) => (p.screens ? p.screens.length : 0)));
+  const SLOT_SPACING = 3.35;
+  const slotGroups = [];
 
-  screenPositions.forEach((cfg, slotIdx) => {
+  for (let slotIdx = 0; slotIdx < MAX_SLOTS; slotIdx++) {
+    const slotGroup = new THREE.Group();
+
     // Wall-mount drop shadow on concrete backWall (z = -3.03)
     const dropShadow = new THREE.Mesh(new THREE.PlaneGeometry(3.55, 2.38), wallShadowMat);
-    dropShadow.position.set(cfg.x, 0.28, -3.03);
-    screenPivot.add(dropShadow);
+    dropShadow.position.set(0, 0.28, -3.03);
+    slotGroup.add(dropShadow);
 
     // Soft feathered downward spotlight wash aligned from the track can onto the wall
     const spotWash = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 4.6), spotMat);
-    spotWash.position.set(cfg.x, 0.72, -3.01);
-    screenPivot.add(spotWash);
+    spotWash.position.set(0, 0.72, -3.01);
+    slotGroup.add(spotWash);
 
     // Physical anodized obsidian-metal lightbox chassis (real 3D thickness!)
     const chassis = new THREE.Mesh(new THREE.BoxGeometry(3.16, 2.01, 0.14), chassisMat);
-    chassis.position.set(cfg.x, 0.34, cfg.z - 0.08);
-    screenPivot.add(chassis);
+    chassis.position.set(0, 0.34, -2.96);
+    slotGroup.add(chassis);
 
     // Main luminous gallery display face
     const sMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const sMesh = new THREE.Mesh(screenGeo, sMat);
-    sMesh.position.set(cfg.x, 0.34, cfg.z);
+    sMesh.position.set(0, 0.34, -2.88);
     sMesh.userData = { gallerySlot: slotIdx };
-    screenPivot.add(sMesh);
+    slotGroup.add(sMesh);
     screens.push(sMesh);
 
     // Subtle museum glass diagonal glare overlay
     const glare = new THREE.Mesh(screenGeo, glassGlareMat);
-    glare.position.set(cfg.x, 0.34, cfg.z + 0.004);
-    screenPivot.add(glare);
+    glare.position.set(0, 0.34, -2.876);
+    slotGroup.add(glare);
 
     // Real perspective reflection lying FLAT on the glossy gallery floor
     const reflGeo = new THREE.PlaneGeometry(2.95, 2.2);
@@ -463,28 +464,55 @@ export function createHelixGroup() {
     });
     const rMesh = new THREE.Mesh(reflGeo, rMat);
     rMesh.rotation.x = -Math.PI / 2;
-    rMesh.position.set(cfg.x, -1.76, cfg.z + 1.25);
-    screenPivot.add(rMesh);
+    rMesh.position.set(0, -1.76, -1.63);
+    slotGroup.add(rMesh);
     reflections.push(rMesh);
-  });
+
+    screenPivot.add(slotGroup);
+    slotGroups.push(slotGroup);
+  }
 
   let activeProjectIndex = 0;
   let smoothIndex = 0;
   let smoothVelocity = 0;
   let dollyKick = 0;
   let smoothAvoid = 0;
-  let focusedScreen = 3; // 0: left zoom, 1: center zoom, 2: right zoom, 3: wide museum overview
+  let focusedScreen = -1; // -1 = wide museum overview; 0..visualSlots-1 zoom into that page
+  let visualSlots = 3; // number of pages (and wall screens) for the active project
+  const screenCanvases = new Array(MAX_SLOTS).fill(null);
+  const screenDataUrlCache = new Array(MAX_SLOTS).fill(null);
+
+  function getScreenDataUrl(slot) {
+    if (slot < 0 || slot >= visualSlots) return null;
+    const canvas = screenCanvases[slot];
+    if (!canvas) return null;
+    if (!screenDataUrlCache[slot]) {
+      screenDataUrlCache[slot] = canvas.toDataURL('image/png');
+    }
+    return screenDataUrlCache[slot];
+  }
 
   function loadProjectIntoGallery(projectIdx, onThumbsReady) {
     activeProjectIndex = projectIdx;
     const project = PROJECTS[projectIdx];
-    const thumbUrls = new Array(4).fill('');
+    const count = project.screens.length;
+    visualSlots = count;
+    const thumbUrls = new Array(count).fill('');
+    screenDataUrlCache.fill(null);
 
-    [0, 1, 2].forEach((slot) => {
+    // 页面数量 = 墙面屏幕数量 = 缩略图数量 = 灯箱页数，一一对应
+    slotGroups.forEach((g, i) => {
+      g.visible = i < count;
+      g.position.x = (i - (count - 1) / 2) * SLOT_SPACING;
+    });
+
+    for (let slot = 0; slot < count; slot++) {
       const { texture, canvas } = createProjectTexture(project, slot, (dataUrl) => {
+        screenDataUrlCache[slot] = null;
         thumbUrls[slot] = dataUrl;
         if (onThumbsReady) onThumbsReady(thumbUrls);
       });
+      screenCanvases[slot] = canvas;
       if (screens[slot].material.map) screens[slot].material.map.dispose();
       screens[slot].material.map = texture;
       screens[slot].material.needsUpdate = true;
@@ -492,13 +520,7 @@ export function createHelixGroup() {
       reflections[slot].material.map = texture;
       reflections[slot].material.needsUpdate = true;
       thumbUrls[slot] = canvas.toDataURL('image/jpeg', 0.6);
-    });
-
-    const { canvas: c4 } = createProjectTexture(project, 3, (dataUrl) => {
-      thumbUrls[3] = dataUrl;
-      if (onThumbsReady) onThumbsReady(thumbUrls);
-    });
-    thumbUrls[3] = c4.toDataURL('image/jpeg', 0.6);
+    }
     if (onThumbsReady) onThumbsReady(thumbUrls);
   }
 
@@ -506,13 +528,14 @@ export function createHelixGroup() {
     helixGroup.visible = !enabled;
     galleryGroup.visible = enabled;
     if (enabled) {
-      focusedScreen = 3; // Start with dramatic wide 3-screen museum overview
+      focusedScreen = -1; // Start with dramatic wide museum overview
       loadProjectIntoGallery(projectIdx, onThumbsReady);
     }
   }
 
   function setFocusedScreen(idx) {
-    focusedScreen = idx; // 0..2 zoom into left/center/right screen; 3 = wide museum overview
+    // 0..count-1 zoom into that page; anything else = wide museum overview
+    focusedScreen = idx >= 0 && idx < visualSlots ? idx : -1;
   }
 
   function update(time, mouse, targetPortalIndex, mossOpen = false) {
@@ -575,12 +598,18 @@ export function createHelixGroup() {
     if (galleryGroup.visible) {
       // Keep screens parallel to viewport; pull closer when inspecting a single screen so diagrams stay legible!
       screenPivot.position.set(0, 0, 0);
-      const isOverview = focusedScreen === 3;
+      const isOverview = focusedScreen < 0;
       const avoidShiftX = isOverview ? -2.2 * smoothAvoid : -1.2 * smoothAvoid;
       const avoidPullZ = isOverview ? -2.25 * smoothAvoid : -1.25 * smoothAvoid;
-      const targetX = (isOverview ? -mouse.x * 0.34 : (1 - focusedScreen) * 3.35 - mouse.x * 0.06) + avoidShiftX;
+      // 总览时按页面数量自适应拉远，保证墙上所有页都在画面内
+      const halfSpan = ((visualSlots - 1) / 2) * SLOT_SPACING + 3.05 / 2;
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      const neededDist = (halfSpan + 0.55) / (Math.tan(THREE.MathUtils.degToRad(46 / 2)) * aspect);
+      const overviewZ = Math.min(0, 9.08 - neededDist);
+      const slotX = (focusedScreen - (visualSlots - 1) / 2) * SLOT_SPACING;
+      const targetX = (isOverview ? -mouse.x * 0.34 : -slotX - mouse.x * 0.06) + avoidShiftX;
       const targetY = isOverview ? mouse.y * 0.14 : 0.04 + mouse.y * 0.04;
-      const targetZ = (isOverview ? 0.0 : 4.25) + avoidPullZ;
+      const targetZ = (isOverview ? overviewZ : 4.55) + avoidPullZ;
       const targetRotY = isOverview ? mouse.x * 0.04 : 0.0;
 
       galleryGroup.position.x += (targetX - galleryGroup.position.x) * 0.085;
@@ -597,7 +626,9 @@ export function createHelixGroup() {
     setGalleryMode,
     setFocusedScreen,
     getFocusedScreen: () => focusedScreen,
+    getScreenCount: () => visualSlots,
     getActiveProjectIndex: () => activeProjectIndex,
+    getScreenDataUrl,
     update
   };
 }

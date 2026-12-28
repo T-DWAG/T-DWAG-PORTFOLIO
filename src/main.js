@@ -330,7 +330,6 @@ window.addEventListener(
   'wheel',
   (e) => {
     if (
-      inGallery ||
       !lightboxModal.classList.contains('hidden') ||
       !menuOverlay.classList.contains('hidden') ||
       !briefModal.classList.contains('hidden')
@@ -340,6 +339,24 @@ window.addEventListener(
     const now = performance.now();
     if (now < wheelLockUntil || Math.abs(e.deltaY) < 12) return;
     wheelLockUntil = now + 420;
+
+    // 展厅内：滚轮按顺序切屏（-1 = 全景，0..n-1 = 各屏）
+    if (inGallery) {
+      const dir = e.deltaY > 0 ? 1 : -1;
+      const total = helix.getScreenCount();
+      const cur = helix.getFocusedScreen();
+      let next;
+      if (cur < 0) next = dir > 0 ? 0 : -1;
+      else next = cur + dir;
+      next = Math.max(-1, Math.min(total - 1, next));
+      if (next === cur) return;
+      wheelLockUntil = now + 520;
+      helix.setFocusedScreen(next);
+      setActiveGalleryThumb(next);
+      triggerGlitch(0.2);
+      return;
+    }
+
     setState(targetState + (e.deltaY > 0 ? 1 : -1));
   },
   { passive: true }

@@ -128,60 +128,129 @@ export const PROJECTS = [
     indexLabel: '[03]',
     title: 'REMOTE PARCEL GIS',
     brandMark: 'REMOTE // V1',
-    navItems: ['TILING', 'YOLO', 'RASTERIO'],
+    navItems: ['TILING', 'YOLO-SEG', 'VECTOR'],
     theme: 'light',
-    bgHex: '#e6f4ec',
-    inkHex: '#062114',
-    mutedHex: '#35664b',
-    accentHex: '#0b8742',
-    heroImg: '/tdwag/eino-flow.svg',
+    bgHex: '#f2ecdb',
+    inkHex: '#1b1e15',
+    mutedHex: '#6f6752',
+    accentHex: '#b0561c',
+    heroImg: '/tdwag/rp-final.jpg',
     repoUrl: 'https://github.com/T-DWAG/remote_v1',
-    roleLines: ['PYTHON', 'YOLO', 'GIS'],
+    roleLines: ['PYTHON', 'YOLO-SEG', 'RASTERIO / GEOPANDAS'],
     mossQa: [
       {
-        q: '大图滑动窗口怎么避免边缘割裂?',
-        a: '对超大遥感 TIFF 按固定步长 + 20% 重叠区滑窗切片推理，合并时用 GeoPandas 按 IoU 和边界置信度做空间融合，消除瓦片接缝处的断裂地块。'
+        q: '重叠只有 4 个像素，接缝怎么处理?',
+        a: 'tile_size 1004、overlap_meters 4 除以 1 m/px 得 4 px，步长 1000，重叠只为了瓦片之间对得上。真正粘缝靠合并阶段的 buffer(+5e-6 度) → dissolve → buffer(-5e-6 度)。但 5e-6 度约 0.55 m，仍小于一个像素，所以被瓦片边切开的地块会留下直边，这是目前的已知问题。'
       },
       {
-        q: '栅格掩膜怎么转成矢量图层?',
-        a: '通过 rasterio 读取原图仿射变换矩阵（Affine Transform），把像素坐标的多边形直接映射到真实地理坐标系并导出 Shapefile / GeoJSON。'
+        q: 'dissolve 完为什么还要 split?',
+        a: 'dissolve 会把所有瓦片的面并成一个 multipolygon，好处是重叠和细缝没了，代价是紧挨着的地块也粘成一片。所以接着用 multipolygon 拆分把每个独立部分还原成单独要素：519 → 1 → 431。'
+      },
+      {
+        q: '断点续传和配置怎么做的?',
+        a: '四个阶段各自落盘到 tiles / masks / shapes / final，任何一步断了直接用 main.py --stage mask|vectorize|shape <out> 接着跑；--status 扫目录报出各阶段已产出的数量。tile_size、overlap_meters、buffer_distance 都在 config/settings.yaml 里。'
       }
     ],
-    info: 'LARGE REMOTE-SENSING TIFF PARCEL SEGMENTATION PIPELINE: SLIDING WINDOW TILING, YOLO INSTANCE SEGMENTATION, RASTERIO & GEOPANDAS VECTOR MERGE.',
+    info: 'LARGE REMOTE-SENSING TIFF PARCEL SEGMENTATION PIPELINE: FIXED-STEP TILING, YOLO INSTANCE SEGMENTATION, RASTERIO VECTORIZATION AND GEOPANDAS DISSOLVE / SPLIT INTO GEOREFERENCED SHAPEFILES.',
     screens: [
       {
-        type: 'lineup',
-        kicker: 'PIPELINE // 01',
-        headingLines: ['Windowed TIFF', 'inference.'],
-        body: 'Gigapixel satellite rasters tiled with overlap for clean boundary masks.',
-        cta: 'VIEW TILES',
-        img: '/tdwag/eino-flow.svg'
+        type: 'rp-brief',
+        kicker: 'SCENARIO // 01 — 为什么做这个',
+        headingLines: ['Parcel boundaries,', 'without the tracing.'],
+        sub: '一景无人机 / 卫星影像 19352×11560，人工在 ArcGIS 里沿线描地块、量面积、填台账，一景要几天，还容易漏边。',
+        img: '/tdwag/rp-ba.jpg',
+        panelLabels: ['原图', '提取结果'],
+        scene: {
+          label: 'SCENE // 使用场景',
+          lines: '地块台账、面积统计、变更核查，都要一份「这景影像里有哪些地块、各多大、在什么经纬度」的矢量底图。'
+        },
+        solution: {
+          label: 'SOLUTION // 我的做法',
+          lines: '一条命令跑完：定步长切片 → YOLO 分割模型逐块找地块 → 栅格矢量化成带经纬度的面 → 合并去重，输出能直接进 QGIS / ArcGIS 的 shapefile。'
+        },
+        stats: [
+          { value: '431', label: '个地块' },
+          { value: '4.83 km²', label: '总面积' },
+          { value: '65.76 s', label: '全程耗时' },
+        ],
+        footLabel: 'RUN LOG >',
+        foot: '大竹 20260709-1.tif · 本机 RTX 2080 Ti 实测 · 切片 → 掩膜 → 矢量 → 合并四步共 65.76 s',
       },
       {
-        type: 'hero',
-        kicker: '',
-        headingLines: ['Remote-Sensing', 'Parcel GIS.'],
-        body: 'YOLO instance segmentation turned into georeferenced vector polygons.',
-        cta: 'EXPLORE',
-        img: '/tdwag/eino-callback.svg'
+        type: 'rp-case',
+        kicker: '01 // TILING — 切片',
+        headingLines: ['Cut at 1004,', 'step by 1000.'],
+        sub: 'tile_size 1004 按像素算，overlap_meters 4 ÷ resolution 1.0 = 4 px，步长 1000：相邻瓦片只重 4 个像素，切片几乎不重复读盘。',
+        img: '/tdwag/rp-tiling.jpg',
+        value: '1004 / STEP 1000',
+        valueLabel: '1004 一块，步长 1000，四边各多带 4 px。',
+        spots: [
+          { x: 0.57, y: 0.195, title: '1004 × 1004 瓦片', desc: 'tile_size 1004，步长 1000，四边各多带 4 px。' },
+          { x: 0.857, y: 0.60, title: '4 px 重叠带', desc: '放大 2 倍看接缝：中间那条就是重叠带。' },
+          { x: 0.25, y: 0.56, title: '1000 px 网格', desc: '20×12 格，边角残块 12 张丢掉，剩 228。' },
+        ],
+        foot: '19352×11560 ÷ 1000 → 20×12=240 格，丢掉 12 张残块，实际产出 228 张瓦片。',
       },
       {
-        type: 'detail',
-        kicker: 'GEOSPATIAL',
-        headingLines: ['Raster to', 'Vector'],
-        sub: 'GeoPandas spatial deduplication.',
-        bullets: ['SLIDING WINDOW TIFF', 'YOLO SEGMENTATION', 'RASTERIO AFFINE', 'GEOPANDAS MERGE'],
-        cta: 'REPO // V1',
-        img: '/tdwag/eino-pain.png'
+        type: 'rp-case',
+        kicker: '02 // MASKS — 逐块推理',
+        headingLines: ['Tile in,', 'mask out.'],
+        sub: 'YOLO 分割权重 best.pt，只有一个类 farms，confidence_threshold 0.5。228 块瓦片在 GPU 上 12 秒出完，每块得到一张同尺寸的二值掩膜。',
+        img: '/tdwag/rp-mask.jpg',
+        value: 'YOLO-SEG // 0.5',
+        valueLabel: '一张瓦片进，一张 1004×1004 的二值掩膜出。',
+        spots: [
+          { x: 0.31, y: 0.52, title: '原瓦片', desc: 'x9000_y4000：46 个检出，长得最像地块。' },
+          { x: 0.72, y: 0.16, title: '二值掩膜', desc: '白色是 farms，128 阈值切干净，落在 masks/。' },
+          { x: 0.86, y: 0.72, title: '叠加核对', desc: '绿色是掩膜，叠回影像核对对不对得上。' },
+        ],
+        foot: '228 块里 124 块是纯山地林地，模型直接给空掩膜——没有硬凑结果。',
       },
       {
-        type: 'journal',
-        kicker: 'ORIGIN // METEOROLOGY',
-        headingLines: ['Domain Data', 'First'],
-        body: 'From meteorological grids to production Go & AI agent backends.',
-        cta: 'WHOAMI',
-        img: '/tdwag/blog-home.png'
-      }
+        type: 'rp-case',
+        kicker: '03 // VECTORIZE — 掩膜转矢量',
+        headingLines: ['Pixels become', 'coordinates.'],
+        sub: 'rasterio.features.shapes 把二值掩膜按像素连成多边形，再乘上这块瓦片自己的 affine 矩阵算出经纬度；面积小于 10 px 的碎块丢掉，再按 0.5 px 容差简化。',
+        img: '/tdwag/rp-vector.jpg',
+        value: 'AFFINE → EPSG:4326',
+        valueLabel: '像素点乘一次 affine，坐标就成了经纬度。',
+        spots: [
+          { x: 0.31, y: 0.52, title: '瓦片内轮廓', desc: '46 个检出合成 6 个面，全图 519 个要素。' },
+          { x: 0.86, y: 0.22, title: '掩膜边 × 轮廓', desc: '米白线是矢量轮廓，贴着掩膜边走。' },
+          { x: 0.86, y: 0.72, title: '简化后的边', desc: 'simplify_tolerance 0.5 ≈ 半个像素容差。' },
+        ],
+        foot: '产物：shapes/ 下 228 个 shapefile、519 个要素；每块用自己那张 1004 px 的 transform，坐标对得回原图。',
+      },
+      {
+        type: 'rp-case',
+        kicker: '04 // OUTPUT — 成果',
+        headingLines: ['A shapefile,', 'not a picture.'],
+        sub: '228 个瓦片面先 merge 成 519 个，再 dissolve 去重、split 拆回独立地块，最后输出 EPSG:4326 的 shapefile：每个面就是一个地块，带经纬度，直接拖进 QGIS / ArcGIS / PostGIS。',
+        img: '/tdwag/rp-final.jpg',
+        value: 'EPSG:4326 SHAPEFILE',
+        valueLabel: '519 个瓦片面合并去重，拆成 431 个独立地块。',
+        spots: [
+          { x: 0.36, y: 0.51, title: '跨瓦片的地块', desc: '相邻瓦片各自检出的同一块地，合并后是一个完整的面。' },
+          { x: 0.945, y: 0.225, title: '山坡梯田也找得到', desc: '不在连片坝子里、单独一垄的梯田一样有轮廓。' },
+          { x: 0.55, y: 0.80, title: '边界沿田埂走', desc: '不是方框近似：轮廓贴着掩膜像素，0.5 px 容差简化。' },
+        ],
+        foot: '431 个面 · 合计 4.83 km² · 中位 2539 m²。已知问题：重叠带只有 4 px，少数跨瓦片的地块会留下直边。',
+      },
+      {
+        type: 'rp-case',
+        kicker: '05 // ENGINEERING — 工程性',
+        headingLines: ['Resumable', 'by default.'],
+        sub: '四个阶段各自落盘：瓦片、掩膜、shapefile 各占一个子目录，断了就 --stage 接着跑；参数全在 config/settings.yaml 里，不在代码里。',
+        img: '/tdwag/rp-eng.jpg',
+        value: '--stage / --status',
+        valueLabel: '每个阶段都能单独重跑，状态一条命令查完。',
+        spots: [
+          { x: 0.545, y: 0.55, title: '四段日志', desc: '每步打印数量、耗时和落盘路径。' },
+          { x: 0.80, y: 0.21, title: '--status', desc: '扫目录报进度，还给出下一条命令。' },
+          { x: 0.88, y: 0.55, title: 'settings.yaml', desc: 'tile_size、buffer_distance、CRS 在这儿改。' },
+        ],
+        foot: '图注：左边是真实运行日志，右边是真实的 --status 输出和 YAML 节选，路径已脱敏。',
+      },
     ]
   },
   {
@@ -504,7 +573,7 @@ const OCR_ACCENT = '#0b8742';
 const OCR_BORDER = 'rgba(6, 33, 20, 0.18)';
 
 function isOcrScreen(screen) {
-  return !!screen && typeof screen.type === 'string' && (screen.type.startsWith('ocr-') || screen.type.startsWith('pf-'));
+  return !!screen && typeof screen.type === 'string' && (screen.type.startsWith('ocr-') || screen.type.startsWith('pf-') || screen.type.startsWith('rp-'));
 }
 
 function getScreenImageSources(project, screen) {
@@ -515,6 +584,7 @@ function getScreenImageSources(project, screen) {
   if (screen.type === 'ocr-case') push(screen.img);
   if (screen.type === 'ocr-results') (screen.cards || []).forEach((c) => push(c.img));
   if (screen.type === 'pf-overview' || screen.type === 'pf-case') push(screen.img);
+  if (screen.type === 'rp-brief' || screen.type === 'rp-case') push(screen.img);
   return list;
 }
 
@@ -1364,6 +1434,328 @@ function paintPfCase(ctx, project, screen, imgMap, W, H) {
   paintPfFoot(ctx, screen, W);
 }
 
+/* ------------------------------------------------------------------
+ * [03] REMOTE PARCEL GIS 专用展示屏（浅色纸面 + 锈橙 accent）
+ * 阅读顺序：01 总览 filmstrip -> 02 切片 -> 03 掩膜 -> 04 矢量 -> 05 合并 -> 06 工程
+ * ------------------------------------------------------------------ */
+const RP_FONT = '"JetBrains Mono", "Microsoft YaHei", monospace';
+const RP_BG = '#f2ecdb';
+const RP_INK = '#1b1e15';
+const RP_MUTED = '#6f6752';
+const RP_ACCENT = '#b0561c';
+const RP_FRAME = '#0d120c';
+
+function paintRpChrome(ctx, project, kicker, W, H) {
+  ctx.fillStyle = RP_BG;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = 'rgba(27, 30, 21, 0.05)';
+  ctx.lineWidth = 1;
+  for (let gx = 0; gx <= W; gx += 64) {
+    ctx.beginPath();
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, H);
+    ctx.stroke();
+  }
+  for (let gy = 0; gy <= H; gy += 64) {
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.lineTo(W, gy);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = 'rgba(27, 30, 21, 0.016)';
+  for (let sy = 0; sy < H; sy += 4) {
+    ctx.fillRect(0, sy, W, 1);
+  }
+
+  ctx.fillStyle = RP_INK;
+  ctx.font = `600 24px ${RP_FONT}`;
+  ctx.fillText(project.brandMark, 68, 72);
+
+  ctx.fillStyle = RP_MUTED;
+  ctx.globalAlpha = 0.8;
+  ctx.font = `500 15px ${RP_FONT}`;
+  ctx.textAlign = 'right';
+  let nx = W - 68;
+  [...(project.navItems || [])].reverse().forEach((item) => {
+    ctx.fillText(item, nx, 70);
+    nx -= ctx.measureText(item).width + 40;
+  });
+  ctx.textAlign = 'left';
+  ctx.globalAlpha = 1;
+
+  ctx.strokeStyle = 'rgba(27, 30, 21, 0.22)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(68, 96);
+  ctx.lineTo(W - 68, 96);
+  ctx.stroke();
+
+  if (kicker) {
+    ctx.fillStyle = RP_ACCENT;
+    ctx.font = `600 17px ${RP_FONT}`;
+    ctx.fillText(kicker, 68, 142);
+  }
+}
+
+function paintRpHeadline(ctx, project, screen, W, options = {}) {
+  const fontSize = options.titleSize || 44;
+  const lineStep = Math.round(fontSize * 1.12);
+  const top = options.top || 190;
+  const subSize = options.subSize || 16;
+  const subLead = options.subLead || 25;
+
+  ctx.fillStyle = RP_INK;
+  ctx.font = `600 ${fontSize}px ${RP_FONT}`;
+  const headingLines = screen.headingLines || [];
+  headingLines.forEach((line, i) => ctx.fillText(String(line).toUpperCase(), 68, top + i * lineStep));
+
+  const lastBaseline = top + Math.max(0, headingLines.length - 1) * lineStep;
+  const subBaseline = lastBaseline + fontSize * 0.4 + 30;
+
+  let subLines = [];
+  if (screen.sub) {
+    ctx.font = `400 ${subSize}px ${RP_FONT}`;
+    subLines = wrapCanvasText(ctx, screen.sub, W - 136);
+  }
+  if (subLines.length) {
+    ctx.fillStyle = RP_MUTED;
+    ctx.font = `400 ${subSize}px ${RP_FONT}`;
+    subLines.slice(0, 3).forEach((line, i) => ctx.fillText(line, 68, subBaseline + i * subLead));
+    return subBaseline + (Math.min(subLines.length, 3) - 1) * subLead;
+  }
+  return lastBaseline;
+}
+
+function paintRpFoot(ctx, screen, W) {
+  ctx.strokeStyle = 'rgba(27, 30, 21, 0.18)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(68, 758);
+  ctx.lineTo(W - 68, 758);
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(176, 86, 28, 0.7)';
+  ctx.fillRect(68, 770, 4, 16);
+
+  const label = screen.footLabel || 'NOTE >';
+  ctx.font = `600 15px ${RP_FONT}`;
+  ctx.fillStyle = RP_ACCENT;
+  ctx.fillText(label, 84, 783);
+  const prefixW = ctx.measureText(label).width + 14;
+  ctx.fillStyle = RP_MUTED;
+  ctx.font = `500 15px ${RP_FONT}`;
+  ctx.fillText(screen.foot || '', 84 + prefixW, 783);
+}
+
+function drawRpMarker(ctx, x, y, n, r = 14) {
+  ctx.beginPath();
+  ctx.arc(x, y, r + 4, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(242, 236, 219, 0.88)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(27, 30, 21, 0.94)';
+  ctx.fill();
+  ctx.strokeStyle = RP_ACCENT;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#f2d9bf';
+  ctx.font = `600 ${Math.round(r * 1.05)}px ${RP_FONT}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(n), x, y + 1);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+}
+
+// 首屏：先讲场景与方案，再给原图 / 提取结果对照
+function paintRpBrief(ctx, project, screen, imgMap, W, H) {
+  paintRpChrome(ctx, project, screen.kicker, W, H);
+
+  const titleSize = 38;
+  const titleStep = Math.round(titleSize * 1.12);
+  const titleTop = 182;
+  const headingLines = screen.headingLines || [];
+  ctx.fillStyle = RP_INK;
+  ctx.font = `600 ${titleSize}px ${RP_FONT}`;
+  headingLines.forEach((line, i) => ctx.fillText(String(line).toUpperCase(), 68, titleTop + i * titleStep));
+  const lastBaseline = titleTop + Math.max(0, headingLines.length - 1) * titleStep;
+
+  let y = lastBaseline + 44;
+  ctx.fillStyle = RP_MUTED;
+  ctx.font = `400 15px ${RP_FONT}`;
+  const subLines = wrapCanvasText(ctx, screen.sub || '', W - 136).slice(0, 2);
+  subLines.forEach((line, i) => ctx.fillText(line, 68, y + i * 23));
+
+  const colTop = y + subLines.length * 23 + 30;
+  const colW = 540;
+  const cols = [
+    { block: screen.scene, x: 68 },
+    { block: screen.solution, x: 68 + colW + 34 },
+  ];
+  cols.forEach(({ block, x }) => {
+    if (!block) return;
+    ctx.fillStyle = RP_ACCENT;
+    ctx.font = `600 13px ${RP_FONT}`;
+    ctx.fillText(block.label || '', x, colTop);
+    ctx.fillStyle = RP_INK;
+    ctx.font = `400 15px ${RP_FONT}`;
+    wrapCanvasText(ctx, block.lines || '', colW).slice(0, 3).forEach((line, i) => {
+      ctx.fillText(line, x, colTop + 24 + i * 23);
+    });
+  });
+
+  const bandY = 428;
+  const bandH = 310;
+  const panelW = 496;
+  const gap = 8;
+  const image = imgMap && screen.img ? imgMap[screen.img] : null;
+
+  ctx.fillStyle = RP_FRAME;
+  ctx.fillRect(68, bandY, panelW * 2 + gap, bandH);
+  if (image) {
+    ctx.drawImage(image, 0, 0, image.naturalWidth, image.naturalHeight, 68, bandY, panelW * 2 + gap, bandH);
+  }
+
+  ctx.strokeStyle = RP_ACCENT;
+  ctx.lineWidth = 2;
+  const cLen = 12;
+  [[68, bandY, 1, 1], [68 + panelW * 2 + gap, bandY, -1, 1],
+   [68, bandY + bandH, 1, -1], [68 + panelW * 2 + gap, bandY + bandH, -1, -1]].forEach(([cx, cy, dx, dy]) => {
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * cLen, cy);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx, cy + dy * cLen);
+    ctx.stroke();
+  });
+
+  (screen.panelLabels || []).forEach((label, i) => {
+    const px = 68 + i * (panelW + gap);
+    ctx.font = `600 13px ${RP_FONT}`;
+    const w = ctx.measureText(label).width + 20;
+    ctx.fillStyle = 'rgba(14, 18, 12, 0.82)';
+    ctx.fillRect(px + 12, bandY + 12, w, 26);
+    ctx.fillStyle = '#f2d9bf';
+    ctx.fillText(label, px + 22, bandY + 30);
+  });
+
+  const statsX = 68 + panelW * 2 + gap + 22;
+  ctx.strokeStyle = 'rgba(27, 30, 21, 0.2)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(statsX - 12, bandY);
+  ctx.lineTo(statsX - 12, bandY + bandH);
+  ctx.stroke();
+
+  (screen.stats || []).forEach((st, i) => {
+    const sy = bandY + 22 + i * 96;
+    ctx.fillStyle = RP_ACCENT;
+    ctx.font = `700 24px ${RP_FONT}`;
+    ctx.fillText(String(st.value || ''), statsX, sy + 24);
+    ctx.fillStyle = RP_MUTED;
+    ctx.font = `500 13px ${RP_FONT}`;
+    ctx.fillText(String(st.label || ''), statsX, sy + 46);
+  });
+
+  paintRpFoot(ctx, screen, W);
+}
+
+// 单页：整张真实产物图 + 图上编号标注，右侧标注释义
+function paintRpCase(ctx, project, screen, imgMap, W, H) {
+  paintRpChrome(ctx, project, screen.kicker, W, H);
+  const lastSub = paintRpHeadline(ctx, project, screen, W, { titleSize: 44, top: 190, subSize: 16, subLead: 25 });
+
+  const topY = lastSub + 22;
+  const bottomY = 742;
+  const imgH = bottomY - topY;
+  const imgW = Math.min(760, Math.round(imgH * 1.6));
+  const imgX = 68;
+  const image = imgMap && screen.img ? imgMap[screen.img] : null;
+
+  ctx.fillStyle = RP_FRAME;
+  ctx.fillRect(imgX, topY, imgW, imgH);
+  ctx.strokeStyle = 'rgba(27, 30, 21, 0.35)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(imgX + 0.5, topY + 0.5, imgW - 1, imgH - 1);
+  ctx.strokeStyle = RP_ACCENT;
+  ctx.lineWidth = 2;
+  const cLen = 14;
+  [[imgX, topY, 1, 1], [imgX + imgW, topY, -1, 1], [imgX, topY + imgH, 1, -1], [imgX + imgW, topY + imgH, -1, -1]].forEach(([cx, cy, dx, dy]) => {
+    ctx.beginPath();
+    ctx.moveTo(cx + dx * cLen, cy);
+    ctx.lineTo(cx, cy);
+    ctx.lineTo(cx, cy + dy * cLen);
+    ctx.stroke();
+  });
+
+  if (image) {
+    const iw = image.naturalWidth;
+    const ih = image.naturalHeight;
+    const scale = Math.min((imgW - 4) / iw, (imgH - 4) / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = imgX + (imgW - dw) / 2;
+    const dy = topY + (imgH - dh) / 2;
+    ctx.drawImage(image, 0, 0, iw, ih, dx, dy, dw, dh);
+    (screen.spots || []).forEach((spot, i) => {
+      drawRpMarker(ctx, dx + spot.x * dw, dy + spot.y * dh, i + 1);
+    });
+  }
+
+  const colX = imgX + imgW + 30;
+  const colW = W - 68 - colX;
+  let y = topY;
+
+  ctx.fillStyle = RP_ACCENT;
+  ctx.font = `600 13px ${RP_FONT}`;
+  ctx.fillText('DESIGN NOTE', colX, y + 12);
+
+  ctx.fillStyle = RP_ACCENT;
+  ctx.font = `700 34px ${RP_FONT}`;
+  ctx.fillText(String(screen.value || '').toUpperCase(), colX - 2, y + 54);
+
+  ctx.fillStyle = RP_INK;
+  ctx.font = `600 18px ${RP_FONT}`;
+  const labelLines = wrapCanvasText(ctx, screen.valueLabel || '', colW).slice(0, 2);
+  labelLines.forEach((line, li) => ctx.fillText(line, colX, y + 84 + li * 25));
+
+  y += 84 + Math.max(1, labelLines.length) * 25 + 4;
+
+  ctx.strokeStyle = 'rgba(27, 30, 21, 0.2)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(colX, y);
+  ctx.lineTo(W - 68, y);
+  ctx.stroke();
+
+  y += 26;
+  ctx.fillStyle = RP_ACCENT;
+  ctx.font = `600 14px ${RP_FONT}`;
+  ctx.fillText('ON THE SCREEN // 图上标注', colX, y);
+
+  y += 12;
+  const spots = screen.spots || [];
+  spots.slice(0, 3).forEach((spot, i) => {
+    const rowTop = y;
+    drawRpMarker(ctx, colX + 11, rowTop + 12, i + 1, 11);
+
+    ctx.fillStyle = RP_INK;
+    ctx.font = `600 16px ${RP_FONT}`;
+    ctx.fillText(spot.title || '', colX + 32, rowTop + 18);
+
+    const lines = wrapCanvasText(ctx, spot.desc || '', colW - 32).slice(0, 2);
+    ctx.fillStyle = RP_MUTED;
+    ctx.font = `400 14px ${RP_FONT}`;
+    lines.forEach((line, li) => ctx.fillText(line, colX + 32, rowTop + 42 + li * 20));
+
+    y = rowTop + 42 + Math.max(1, lines.length) * 20 + 12;
+  });
+
+  paintRpFoot(ctx, screen, W);
+}
+
 function paintOcrCanvas(ctx, project, screen, imgMap, W, H) {
   switch (screen.type) {
     case 'ocr-problem':
@@ -1386,6 +1778,12 @@ function paintOcrCanvas(ctx, project, screen, imgMap, W, H) {
       break;
     case 'pf-case':
       paintPfCase(ctx, project, screen, imgMap, W, H);
+      break;
+    case 'rp-brief':
+      paintRpBrief(ctx, project, screen, imgMap, W, H);
+      break;
+    case 'rp-case':
+      paintRpCase(ctx, project, screen, imgMap, W, H);
       break;
     default:
       break;
